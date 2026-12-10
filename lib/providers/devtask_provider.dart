@@ -1,1 +1,113 @@
-// Propriétaire : une section par membre
+// Socle + une section par membre.
+//
+// RÈGLES :
+//  - Le cœur (ci-dessous, jusqu'à la première section) est GELÉ après v0-socle.
+//  - Chaque membre écrit UNIQUEMENT entre ses marqueurs « ===== Prénom ... ===== »
+//    et « ===== fin Prénom ===== ». Ne touche pas aux marqueurs des autres.
+//  - Toute méthode qui modifie les données finit par notifyListeners().
+//  - Les ids viennent de newId().
+
+import 'package:flutter/foundation.dart';
+
+import '../data/demo_data.dart';
+import '../models/member.dart';
+import '../models/project.dart';
+import '../models/task.dart';
+
+class DevTaskProvider extends ChangeNotifier {
+  /// Sans argument : charge les données de démonstration.
+  /// Dans les tests, on peut passer ses propres listes (même vides).
+  DevTaskProvider({
+    List<Member>? members,
+    List<Project>? projects,
+    List<Task>? tasks,
+  })  : _members = List.of(members ?? demoMembers),
+        _projects = List.of(projects ?? demoProjects),
+        _tasks = List.of(tasks ?? demoTasks);
+
+  final List<Member> _members;
+  final List<Project> _projects;
+  final List<Task> _tasks;
+
+  List<Member> get members => List.unmodifiable(_members);
+  List<Project> get projects => List.unmodifiable(_projects);
+  List<Task> get tasks => List.unmodifiable(_tasks);
+
+  // ---------------------------------------------------------------- cœur ---
+
+  int _idSeq = 0;
+
+  /// Nouvel identifiant unique (microsecondes + compteur anti-doublon).
+  String newId() =>
+      '${DateTime.now().microsecondsSinceEpoch}_${_idSeq++}';
+
+  /// null si le projet n'existe pas.
+  Project? projectById(String id) {
+    for (final p in _projects) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// null si le membre n'existe pas.
+  Member? memberById(String id) {
+    for (final m in _members) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  /// Tâches d'un projet, éventuellement filtrées sur un statut.
+  List<Task> tasksOf(String projectId, {TaskStatus? status}) {
+    return _tasks
+        .where((t) =>
+            t.projectId == projectId && (status == null || t.status == status))
+        .toList();
+  }
+
+  /// Progression d'un projet : tâches terminées / tâches totales (0.0 à 1.0).
+  /// 0 si le projet n'a aucune tâche (jamais de division par zéro).
+  double progressOf(String projectId) {
+    final all = tasksOf(projectId);
+    if (all.isEmpty) return 0;
+    final done = all.where((t) => t.status == TaskStatus.termine).length;
+    return done / all.length;
+  }
+
+  // ===== Diae : tableau de bord =====
+  int get projectCount => throw UnimplementedError('TODO Diae');
+  int get taskCount => throw UnimplementedError('TODO Diae');
+  int get doneTaskCount => throw UnimplementedError('TODO Diae');
+  // ===== fin Diae =====
+
+  // ===== Wissal : liste des projets =====
+  ProjectState stateOf(String projectId) =>
+      throw UnimplementedError('TODO Wissal');
+
+  List<Project> filterProjects({String query = '', ProjectState? state}) =>
+      throw UnimplementedError('TODO Wissal');
+  // ===== fin Wissal =====
+
+  // ===== Marawa : détail du projet =====
+  void changeStatus(String taskId, TaskStatus status) =>
+      throw UnimplementedError('TODO Marawa');
+
+  void deleteTask(String id) => throw UnimplementedError('TODO Marawa');
+  // ===== fin Marawa =====
+
+  // ===== Safae : formulaire de projet =====
+  void addProject(Project p) => throw UnimplementedError('TODO Safae');
+
+  void updateProject(Project p) => throw UnimplementedError('TODO Safae');
+
+  /// Supprime aussi toutes les tâches du projet.
+  void deleteProject(String id) => throw UnimplementedError('TODO Safae');
+  // ===== fin Safae =====
+
+  // ===== Kaoutar : formulaire de tâche =====
+  /// Retourne false (sans rien modifier) si le projet n'existe pas.
+  bool addTask(Task t) => throw UnimplementedError('TODO Kaoutar');
+
+  void updateTask(Task t) => throw UnimplementedError('TODO Kaoutar');
+  // ===== fin Kaoutar =====
+}
