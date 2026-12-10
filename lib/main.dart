@@ -1,3 +1,16 @@
-// Propriétaire : Wissal
+// Socle (gelé après le tag v0-socle)
+
 import 'package:flutter/material.dart';
-void main() => runApp(const MaterialApp(home: Scaffold(body: Center(child: Text('DevTask')))));
+import 'package:provider/provider.dart';
+
+import 'app.dart';
+import 'providers/devtask_provider.dart';
+
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => DevTaskProvider(),
+      child: const DevTaskApp(),
+    ),
+  );
+}
