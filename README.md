@@ -38,32 +38,9 @@ screenshots/<prénom>/        captures d'écran de chacune
 ```
 Organisation de l'équipe, branches et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Répartition du travail
-| Membre  | Partie |
-|---------|--------|
-| Diae    | Tableau de bord, test du scénario complet |
-| Wissal  | Liste des projets (recherche, filtre par état), GitHub et README |
-| Marawa  | Détail du projet, statut des tâches, progression |
-| Safae   | Formulaire de projet, suppression en cascade |
-| Kaoutar | Formulaire de tâche, affectation et priorité |
 
 ## Choix techniques par écran
-<!-- Chacune écrit UN paragraphe court dans sa section : widgets, navigation, modèles, gestion d'état. -->
 
-### Tableau de bord (Diae)
-_À rédiger._
-
-### Liste des projets (Wissal)
-_À rédiger._
-
-### Détail du projet (Marawa)
-_À rédiger._
-
-### Formulaire de projet (Safae)
-_À rédiger._
-
-### Formulaire de tâche (Kaoutar)
-_À rédiger._
 
 ## Captures d'écran
 Voir le dossier `screenshots/`.
