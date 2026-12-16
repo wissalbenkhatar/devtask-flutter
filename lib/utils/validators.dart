@@ -3,11 +3,17 @@
 
 // ===== Safae : formulaire de projet =====
 String? validateProjectName(String? value) {
-  throw UnimplementedError('TODO Safae');
+  if (value == null || value.trim().isEmpty) {
+    return 'Veuillez renseigner le nom du projet.';
+  }
+  return null;
 }
 
 String? validateDueDate(DateTime? value) {
-  throw UnimplementedError('TODO Safae');
+  if(value == null) {
+    return 'L\'échéance est obligatoire';
+  }
+  return null;
 }
 // ===== fin Safae =====
 

@@ -96,12 +96,24 @@ class DevTaskProvider extends ChangeNotifier {
   // ===== fin Marawa =====
 
   // ===== Safae : formulaire de projet =====
-  void addProject(Project p) => throw UnimplementedError('TODO Safae');
+  void addProject(Project p) {
+    _projects.add(p);
+    notifyListeners();
+  }
 
-  void updateProject(Project p) => throw UnimplementedError('TODO Safae');
+  void updateProject(Project p) {
+    final index = _projects.indexWhere((e) => e.id == p.id);
+    if(index == -1) return; //rien à modifier : on arrête sans modifier
+    _projects[index] = p;
+    notifyListeners();
+  }
 
   /// Supprime aussi toutes les tâches du projet.
-  void deleteProject(String id) => throw UnimplementedError('TODO Safae');
+  void deleteProject(String id) {
+    _projects.removeWhere((p) => p.id == id);
+    _tasks.removeWhere((t) => t.projectId == id);
+    notifyListeners();
+  }
   // ===== fin Safae =====
 
   // ===== Kaoutar : formulaire de tâche =====
