@@ -3,6 +3,7 @@
 import 'package:devtask/models/task.dart';
 import 'package:devtask/providers/devtask_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:devtask/models/project.dart';
 
 void main() {
   // Socle : vérifie le cœur avec les données de démo (ne pas modifier).
@@ -45,7 +46,47 @@ void main() {
 
   // ===== Wissal =====
   group('Wissal', () {
-    // TODO Wissal
+    test('stateOf : sans tâche, mélange, tout terminé', () {
+      final p = DevTaskProvider();
+      expect(p.stateOf('p3'), ProjectState.nonCommence); // aucune tâche
+      expect(p.stateOf('p1'), ProjectState.enCours);     // mélange
+      expect(p.stateOf('p2'), ProjectState.termine);     // tout terminé
+    });
+
+    test('stateOf : toutes les tâches à faire = non commencé', () {
+      final p = DevTaskProvider(
+        projects: [Project(id: 'x', name: 'X', dueDate: DateTime(2027))],
+        tasks: const [
+          Task(id: 't1', projectId: 'x', title: 'A'),
+          Task(id: 't2', projectId: 'x', title: 'B'),
+        ],
+        members: const [],
+      );
+      expect(p.stateOf('x'), ProjectState.nonCommence);
+    });
+
+    test('recherche : insensible à la casse, inconnue = vide', () {
+      final p = DevTaskProvider();
+      final r = p.filterProjects(query: 'web');
+      expect(r.length, 1);
+      expect(r.first.name, 'Site Web');
+      expect(p.filterProjects(query: '  WEB  ').length, 1); // espaces ignorés
+      expect(p.filterProjects(query: 'zzz'), isEmpty);
+    });
+
+    test('filtre par état et state null = tous', () {
+      final p = DevTaskProvider();
+      expect(p.filterProjects().length, 3);
+      expect(p.filterProjects(state: ProjectState.enCours).map((e) => e.id), ['p1']);
+      expect(p.filterProjects(state: ProjectState.termine).map((e) => e.id), ['p2']);
+      expect(p.filterProjects(state: ProjectState.nonCommence).map((e) => e.id), ['p3']);
+    });
+
+    test('recherche et filtre combinés', () {
+      final p = DevTaskProvider();
+      expect(p.filterProjects(query: 'web', state: ProjectState.enCours).length, 1);
+      expect(p.filterProjects(query: 'web', state: ProjectState.termine), isEmpty);
+    });
   });
   // ===== fin Wissal =====
 
