@@ -81,11 +81,38 @@ class DevTaskProvider extends ChangeNotifier {
   // ===== fin Diae =====
 
   // ===== Wissal : liste des projets =====
-  ProjectState stateOf(String projectId) =>
-      throw UnimplementedError('TODO Wissal');
 
-  List<Project> filterProjects({String query = '', ProjectState? state}) =>
-      throw UnimplementedError('TODO Wissal');
+  /// État d'un projet, déduit de ses tâches.
+  ProjectState stateOf(String projectId) {
+    final tasks = tasksOf(projectId);
+
+    // Aucune tâche -> pas commencé
+    if (tasks.isEmpty) return ProjectState.nonCommence;
+
+    // Au moins une tâche et toutes terminées -> terminé
+    if (tasks.every((t) => t.status == TaskStatus.termine)) {
+      return ProjectState.termine;
+    }
+
+    // Toutes "à faire" -> pas commencé
+    if (tasks.every((t) => t.status == TaskStatus.aFaire)) {
+      return ProjectState.nonCommence;
+    }
+
+    // Tous les autres cas -> en cours
+    return ProjectState.enCours;
+  }
+
+  /// Recherche par nom + filtre par état. state == null veut dire « Tous ».
+  List<Project> filterProjects({String query = '', ProjectState? state}) {
+    final q = query.trim().toLowerCase();
+    return _projects.where((p) {
+      final nameOk = q.isEmpty || p.name.toLowerCase().contains(q);
+      final stateOk = state == null || stateOf(p.id) == state;
+      return nameOk && stateOk;
+    }).toList();
+  }
+
   // ===== fin Wissal =====
 
   // ===== Marawa : détail du projet =====
