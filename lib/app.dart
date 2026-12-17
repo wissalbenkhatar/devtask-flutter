@@ -10,6 +10,7 @@ import 'screens/project_form_screen.dart';
 import 'screens/project_list_screen.dart';
 import 'screens/task_form_screen.dart';
 import 'utils/constants.dart';
+import 'utils/app_theme.dart';
 
 class DevTaskApp extends StatelessWidget {
   const DevTaskApp({super.key});
@@ -19,7 +20,7 @@ class DevTaskApp extends StatelessWidget {
     return MaterialApp(
       title: 'DevTask',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: appTheme,
       initialRoute: Routes.home,
       onGenerateRoute: _onGenerateRoute,
     );

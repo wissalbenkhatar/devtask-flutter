@@ -4,10 +4,18 @@ import 'package:flutter/material.dart';
 
 /// Barre de progression. [value] va de 0.0 à 1.0 (voir progressOf).
 class ProgressBar extends StatelessWidget {
-  const ProgressBar({super.key, required this.value, this.showLabel = true});
+  const ProgressBar({
+    super.key,
+    required this.value,
+    this.showLabel = true,
+    this.color,
+    this.height = 8,
+  });
 
   final double value;
   final bool showLabel;
+  final Color? color;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +24,13 @@ class ProgressBar extends StatelessWidget {
       children: [
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(value: v, minHeight: 8),
+            borderRadius: BorderRadius.circular(height),
+            child: LinearProgressIndicator(
+              value: v,
+              minHeight: height,
+              color: color,
+              backgroundColor: const Color(0xFFEFEFF5),
+            ),
           ),
         ),
         if (showLabel) ...[
