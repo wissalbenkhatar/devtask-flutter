@@ -4,7 +4,7 @@ import 'package:devtask/models/project.dart';
 import 'package:devtask/models/task.dart';
 import 'package:devtask/providers/devtask_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:devtask/models/project.dart';
+
 
 void main() {
   // Socle : vérifie le cœur avec les données de démo (ne pas modifier).
