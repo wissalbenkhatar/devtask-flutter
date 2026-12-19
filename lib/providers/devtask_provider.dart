@@ -75,9 +75,10 @@ class DevTaskProvider extends ChangeNotifier {
   }
 
   // ===== Diae : tableau de bord =====
-  int get projectCount => throw UnimplementedError('TODO Diae');
-  int get taskCount => throw UnimplementedError('TODO Diae');
-  int get doneTaskCount => throw UnimplementedError('TODO Diae');
+  int get projectCount => _projects.length;
+  int get taskCount => _tasks.length;
+  int get doneTaskCount =>
+      _tasks.where((t) => t.status == TaskStatus.termine).length;
   // ===== fin Diae =====
 
   // ===== Wissal : liste des projets =====
