@@ -22,13 +22,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   Widget build(BuildContext context) {
     //lit le provider et relie l'écran à ses changements
     final DevTaskProvider provider = context.watch<DevTaskProvider>();
-
+   //récupérer le projet par son id
     final Project? project = provider.projectById(widget.projectId);
     if (project == null) {
       return _buildProjectNotFoundScreen();
     }
-
+    //récupérer la liste des tâches
     final List<Task> tasks = provider.tasksOf(widget.projectId);
+    // récupérer le taux de progression
     final double progress = provider.progressOf(widget.projectId);
 
     return Scaffold(
@@ -36,6 +37,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          //construit la carte qui contient les infos du projet
           _buildProjectSummaryCard(
             project: project,
             tasks: tasks,
@@ -67,6 +69,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 color: AppColors.text,
               ),
             ),
+            //affichage de description
             if (project.description.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -102,14 +105,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Ligne ÉCHÉANCE (à gauche) et ÉQUIPE (à droite).
+  // Ligne ÉCHÉANCE  et ÉQUIPE 
   Widget _buildDueDateAndTeamRow(Project project, List<Task> tasks) {
     final String dueDateText = DateFormat('dd/MM/yyyy').format(project.dueDate);
-
+   //compter le nbr des membres
     final int teamSize = _countTeamMembers(tasks);
     final String teamText =
         teamSize <= 1 ? '$teamSize membre' : '$teamSize membres';
-
+//organiser les infos horizontalement
     return Row(
       children: [
         Expanded(
@@ -136,7 +139,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Un bloc d'information : petit titre en majuscules, puis icône et valeur.
+ // construction d'un bloc d'infos
   Widget _buildInfoItem({
     required String label,
     required IconData icon,
@@ -173,7 +176,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Nombre de membres différents affectés aux tâches du projet.
+  /// Nombre de membres différents affectés aux tâches du projet (assigneeId:id de membre affecté à une tache)
   int _countTeamMembers(List<Task> tasks) {
     final Set<String> memberIds = {};
     for (final Task task in tasks) {
@@ -185,7 +188,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     return memberIds.length;
   }
 
-  /// « Progression globale », pourcentage et barre.
+ //progression globale
   Widget _buildProgressSection(double progress) {
     final int percent = (progress * 100).round();
 
@@ -218,7 +221,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Écran affiché si le projet n'existe plus (évite un plantage).
+  // Écran affiché si le projet n'existe plus (évite un plantage)
   Widget _buildProjectNotFoundScreen() {
     return Scaffold(
       appBar: AppBar(title: const Text('Détails du projet')),
