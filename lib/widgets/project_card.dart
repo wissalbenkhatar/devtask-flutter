@@ -8,6 +8,8 @@ import '../providers/devtask_provider.dart';
 import '../utils/app_colors.dart';
 import 'progress_bar.dart';
 
+import 'package:intl/intl.dart';
+
 /// Libellé d'un état de projet, tel qu'affiché dans le design.
 String projectStateText(ProjectState s) => switch (s) {
   ProjectState.nonCommence => 'À faire',
@@ -15,12 +17,6 @@ String projectStateText(ProjectState s) => switch (s) {
   ProjectState.termine => 'Terminé',
 };
 
-const _mois = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-];
-
-String _formatDate(DateTime d) => '${d.day} ${_mois[d.month - 1]} ${d.year}';
 
 /// Ligne de la liste des projets : nom, description, échéance, état, progression.
 class ProjectCard extends StatelessWidget {
@@ -165,7 +161,7 @@ class ProjectCard extends StatelessWidget {
                         size: 13, color: AppColors.muted),
                     const SizedBox(width: 6),
                     Text(
-                      'Échéance : ${_formatDate(project.dueDate)}',
+                      'Échéance : ${DateFormat('d MMMM yyyy', 'fr').format(project.dueDate)}',
                       style: const TextStyle(
                           fontSize: 10, color: AppColors.muted),
                     ),
