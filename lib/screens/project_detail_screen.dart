@@ -8,7 +8,9 @@ import '../models/task.dart';
 import '../providers/devtask_provider.dart';
 import '../utils/app_colors.dart';
 import '../widgets/progress_bar.dart';
-
+import '../utils/constants.dart';
+import '../widgets/empty_state.dart';
+enum TaskFilter { all, remaining }
 /// Écran 3 : détail d'un projet (route '/project-detail').
 class ProjectDetailScreen extends StatefulWidget {
   const ProjectDetailScreen({super.key, required this.projectId});
@@ -18,6 +20,7 @@ class ProjectDetailScreen extends StatefulWidget {
 }
 
 class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
+   TaskFilter _selectedFilter = TaskFilter.all;
    @override
   Widget build(BuildContext context) {
     //lit le provider et relie l'écran à ses changements
@@ -31,23 +34,29 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     final List<Task> tasks = provider.tasksOf(widget.projectId);
     // récupérer le taux de progression
     final double progress = provider.progressOf(widget.projectId);
+    final List<Task> visibleTasks = _applySelectedFilter(tasks);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Détails du projet')),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: [
-          //construit la carte qui contient les infos du projet
+                children: [
           _buildProjectSummaryCard(
             project: project,
             tasks: tasks,
             progress: progress,
           ),
+          const SizedBox(height: 24),
+          _buildTasksSectionHeader(tasks),
+          const SizedBox(height: 12),
+          _buildFilterChips(),
+          const SizedBox(height: 12),
+          _buildTaskList(allTasks: tasks, visibleTasks: visibleTasks),
         ],
       ),
     );
   }
-}
+
  Widget _buildProjectSummaryCard({
     required Project project,
     required List<Task> tasks,
@@ -221,6 +230,130 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
+  /// Garde seulement les tâches correspondant au filtre choisi.
+  List<Task> _applySelectedFilter(List<Task> tasks) {
+    if (_selectedFilter == TaskFilter.remaining) {
+      return tasks.where((task) => task.status != TaskStatus.termine).toList();
+    }
+    return tasks;
+  }
+
+  /// Change le filtre et redessine l'écran.
+  void _selectFilter(TaskFilter filter) {
+    setState(() {
+      _selectedFilter = filter;
+    });
+  }
+
+  /// Texte du compteur : « 1 sur 4 terminée ».
+  String _taskCounterText(List<Task> tasks) {
+    if (tasks.isEmpty) return 'Aucune tâche';
+
+    final int doneCount =
+        tasks.where((task) => task.status == TaskStatus.termine).length;
+    final String word = doneCount > 1 ? 'terminées' : 'terminée';
+    return '$doneCount sur ${tasks.length} $word';
+  }
+
+  /// Titre « Tâches du projet », compteur et bouton +.
+  Widget _buildTasksSectionHeader(List<Task> tasks) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Tâches du projet',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.text,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                _taskCounterText(tasks),
+                style: const TextStyle(fontSize: 11, color: AppColors.muted),
+              ),
+            ],
+          ),
+        ),
+        IconButton.filled(
+          onPressed: () {
+            // Branché au formulaire de tâche à l'étape F.
+          },
+          icon: const Icon(Icons.add),
+          tooltip: 'Ajouter une tâche',
+          style: IconButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Les deux filtres : Toutes / Restantes.
+  Widget _buildFilterChips() {
+    return Row(
+      children: [
+        _buildFilterChip(label: 'Toutes', filter: TaskFilter.all),
+        const SizedBox(width: 8),
+        _buildFilterChip(label: 'Restantes', filter: TaskFilter.remaining),
+      ],
+    );
+  }
+
+  /// Un bouton de filtre, violet quand il est sélectionné.
+  Widget _buildFilterChip({required String label, required TaskFilter filter}) {
+    final bool isSelected = _selectedFilter == filter;
+
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (_) => _selectFilter(filter),
+      showCheckmark: false,
+      selectedColor: AppColors.purple,
+      backgroundColor: Colors.white,
+      side: const BorderSide(color: AppColors.border),
+      labelStyle: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: isSelected ? Colors.white : AppColors.text,
+      ),
+    );
+  }
+
+  /// Liste des tâches, ou un message si elle est vide.
+  Widget _buildTaskList({
+    required List<Task> allTasks,
+    required List<Task> visibleTasks,
+  }) {
+    if (visibleTasks.isEmpty) {
+      final String message =
+          allTasks.isEmpty ? 'Aucune tâche' : 'Aucune tâche restante';
+      return EmptyState(message: message, icon: Icons.checklist_outlined);
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: visibleTasks.length,
+      itemBuilder: (context, index) {
+        final Task task = visibleTasks[index];
+
+        // Ligne provisoire : remplacée par TaskTile 
+        return Card(
+          child: ListTile(
+            title: Text(task.title),
+            subtitle: Text(statusLabel(task.status)),
+          ),
+        );
+      },
+    );
+  }
   // Écran affiché si le projet n'existe plus (évite un plantage)
   Widget _buildProjectNotFoundScreen() {
     return Scaffold(
@@ -229,3 +362,4 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
+}
