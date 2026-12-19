@@ -2,27 +2,42 @@
 
 import 'package:flutter/material.dart';
 
-/// Carte « chiffre » réutilisable (titre, valeur, icône).
+/// Carte qui affiche un chiffre clé du tableau de bord.
 class StatCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
   const StatCard({
     super.key,
-    required this.title,
-    required this.value,
     required this.icon,
+    required this.label,
+    required this.value,
   });
-
-  final String title;
-  final String value;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final texts = Theme.of(context).textTheme;
+
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [Icon(icon), Text(value), Text(title)],
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: colors.primary),
+            const SizedBox(height: 12),
+            Text(
+              value,
+              style: texts.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: texts.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
         ),
       ),
     );
