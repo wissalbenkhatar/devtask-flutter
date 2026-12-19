@@ -92,7 +92,95 @@ void main() {
 
   // ===== Marawa =====
   group('Marawa', () {
-    // TODO Marawa
+    //test marwa
+    DevTaskProvider createProviderWithTwoTasks() {
+      return DevTaskProvider(
+        members: [],
+        projects: [],
+        tasks: [
+          const Task(
+            id: 'a',
+            projectId: 'px',
+            title: 'Tâche A',
+            status: TaskStatus.termine,
+          ),
+          const Task(
+            id: 'b',
+            projectId: 'px',
+            title: 'Tâche B',
+            status: TaskStatus.enCours,
+          ),
+        ],
+      );
+    }
+
+    test('progression : 2 tâches dont 1 terminée = 50 %', () {
+      final provider = createProviderWithTwoTasks();
+      expect(provider.progressOf('px'), 0.5);
+    });
+
+    test('progression : projet sans tâche = 0 % (pas de division par zéro)', () {
+      final provider = createProviderWithTwoTasks();
+      expect(provider.progressOf('projet-vide'), 0.0);
+    });
+
+    test('progression : toutes les tâches terminées = 100 %', () {
+      final provider = createProviderWithTwoTasks();
+      provider.changeStatus('b', TaskStatus.termine);
+      expect(provider.progressOf('px'), 1.0);
+    });
+
+    test('changeStatus : la progression est recalculée', () {
+      final provider = createProviderWithTwoTasks();
+      provider.changeStatus('a', TaskStatus.aFaire);
+      expect(provider.progressOf('px'), 0.0);
+    });
+
+    test('changeStatus : modifie uniquement la tâche visée', () {
+      final provider = createProviderWithTwoTasks();
+      provider.changeStatus('b', TaskStatus.termine);
+      expect(provider.tasksOf('px', status: TaskStatus.termine).length, 2);
+      expect(provider.tasksOf('px', status: TaskStatus.enCours), isEmpty);
+      expect(provider.tasks.length, 2);
+    });
+
+    test('deleteTask : la progression est recalculée', () {
+      final provider = createProviderWithTwoTasks();
+      provider.deleteTask('b'); // il reste seulement la tâche terminée
+      expect(provider.progressOf('px'), 1.0);
+    });
+
+    test('deleteTask : supprimer toutes les tâches ramène à 0 %', () {
+      final provider = createProviderWithTwoTasks();
+      provider.deleteTask('a');
+      provider.deleteTask('b');
+      expect(provider.tasksOf('px'), isEmpty);
+      expect(provider.progressOf('px'), 0.0);
+    });
+
+    test('changeStatus et deleteTask préviennent les écrans', () {
+      final provider = createProviderWithTwoTasks();
+      var notificationCount = 0;
+      provider.addListener(() => notificationCount++);
+
+      provider.changeStatus('b', TaskStatus.termine);
+      provider.deleteTask('a');
+
+      expect(notificationCount, 2);
+    });
+
+    test('id inconnu : rien ne change et personne n\'est prévenu', () {
+      final provider = createProviderWithTwoTasks();
+      var notificationCount = 0;
+      provider.addListener(() => notificationCount++);
+
+      provider.changeStatus('inconnu', TaskStatus.termine);
+      provider.deleteTask('inconnu');
+
+      expect(provider.tasks.length, 2);
+      expect(provider.progressOf('px'), 0.5);
+      expect(notificationCount, 0);
+    });
   });
   // ===== fin Marawa =====
 
