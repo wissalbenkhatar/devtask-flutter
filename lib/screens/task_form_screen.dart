@@ -2,8 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/task.dart';
 import '../providers/devtask_provider.dart';
+import '../utils/validators.dart';
 
 class TaskFormScreen extends StatefulWidget {
   const TaskFormScreen({super.key, required this.args});
@@ -24,11 +26,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
   bool get isEditing => widget.args.task != null;
 
-  // Fonction pour remplir les champs avant modification
+  // Remplir les champs avant modification
   @override
   void initState() {
     super.initState();
+
     final task = widget.args.task;
+
     if (task != null) {
       _titleController.text = task.title;
       _assigneeId = task.assigneeId;
@@ -98,13 +102,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           isEditing ? 'Modifier une tâche' : 'Nouvelle tâche',
         ),
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-
         child: Form(
           key: _formKey,
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -115,7 +116,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   fontSize: 16,
                 ),
               ),
-
               const SizedBox(height: 10),
 
               TextFormField(
@@ -125,15 +125,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.task_alt),
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Veuillez saisir un titre.';
-                  }
-                  return null;
-                },
+                validator: validateTaskTitle,
               ),
 
               const SizedBox(height: 25),
+
               const Text(
                 'Membre responsable',
                 style: TextStyle(
@@ -141,11 +137,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   fontSize: 16,
                 ),
               ),
-
               const SizedBox(height: 10),
 
               DropdownButtonFormField<String?>(
-                value: _assigneeId,
+                initialValue: _assigneeId,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
@@ -170,6 +165,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
 
               const SizedBox(height: 25),
+
               const Text(
                 'Priorité',
                 style: TextStyle(
@@ -177,11 +173,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   fontSize: 16,
                 ),
               ),
-
               const SizedBox(height: 10),
 
               DropdownButtonFormField<TaskPriority>(
-                value: _priority,
+                initialValue: _priority,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.flag),
@@ -202,6 +197,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
 
               const SizedBox(height: 25),
+
               const Text(
                 'Statut',
                 style: TextStyle(
@@ -209,11 +205,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   fontSize: 16,
                 ),
               ),
-
               const SizedBox(height: 10),
 
               DropdownButtonFormField<TaskStatus>(
-                value: _status,
+                initialValue: _status,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.sync),
@@ -234,6 +229,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
 
               const SizedBox(height: 35),
+
               ElevatedButton.icon(
                 onPressed: _saveTask,
                 icon: const Icon(Icons.save),
@@ -248,6 +244,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
 
               const SizedBox(height: 12),
+
               OutlinedButton(
                 onPressed: () {
                   Navigator.pop(context);

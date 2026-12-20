@@ -129,8 +129,56 @@ void main() {
   // ===== fin Safae =====
 
   // ===== Kaoutar =====
+
   group('Kaoutar', () {
-    // TODO Kaoutar
+    test('addTask ajoute une tâche à un projet existant', () {
+      final p = DevTaskProvider();
+
+      final task = Task(
+        id: 'test1',
+        projectId: 'p3',
+        title: 'Nouvelle tâche',
+      );
+
+      final result = p.addTask(task);
+
+      expect(result, isTrue);
+      expect(p.tasks.any((t) => t.id == 'test1'), isTrue);
+    });
+
+    test('addTask refuse une tâche si le projet n existe pas', () {
+      final p = DevTaskProvider();
+
+      final task = Task(
+        id: 'test2',
+        projectId: 'inconnu',
+        title: 'Nouvelle tâche',
+      );
+
+      final result = p.addTask(task);
+
+      expect(result, isFalse);
+      expect(p.tasks.any((t) => t.id == 'test2'), isFalse);
+    });
+
+    test('updateTask modifie une tâche existante', () {
+      final p = DevTaskProvider();
+
+      final original = p.tasks.first;
+
+      final updated = original.copyWith(
+        title: 'Titre modifié',
+      );
+
+      p.updateTask(updated);
+
+      expect(
+        p.tasks.firstWhere((t) => t.id == original.id).title,
+        'Titre modifié',
+      );
+    });
   });
+// ===== fin Kaoutar =====
+
   // ===== fin Kaoutar =====
 }
