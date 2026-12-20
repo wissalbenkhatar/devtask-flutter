@@ -10,6 +10,8 @@ import '../utils/app_colors.dart';
 import '../widgets/progress_bar.dart';
 import '../utils/constants.dart';
 import '../widgets/empty_state.dart';
+import '../utils/constants.dart';
+import '../widgets/confirm_dialog.dart';
 enum TaskFilter { all, remaining }
 /// Écran 3 : détail d'un projet (route '/project-detail').
 class ProjectDetailScreen extends StatefulWidget {
@@ -35,6 +37,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     // récupérer le taux de progression
     final double progress = provider.progressOf(widget.projectId);
     final List<Task> visibleTasks = _applySelectedFilter(tasks);
+        final ProjectState projectState = provider.stateOf(widget.projectId);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Détails du projet')),
@@ -45,6 +48,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             project: project,
             tasks: tasks,
             progress: progress,
+            state: projectState,
           ),
           const SizedBox(height: 24),
           _buildTasksSectionHeader(tasks),
@@ -52,8 +56,16 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           _buildFilterChips(),
           const SizedBox(height: 12),
           _buildTaskList(allTasks: tasks, visibleTasks: visibleTasks),
+                  const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => _openTaskForm(),
+            icon: const Icon(Icons.add),
+            label: const Text('Ajouter une tâche'),
+          ),
         ],
+                  
       ),
+      
     );
   }
 
@@ -61,6 +73,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     required Project project,
     required List<Task> tasks,
     required double progress,
+        required ProjectState state,
   }) {
     return Card(
       child: Padding(
@@ -68,7 +81,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildProjectIcon(),
+                        _buildIconAndStateRow(state),
             const SizedBox(height: 16),
             Text(
               project.name,
@@ -95,6 +108,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             _buildDueDateAndTeamRow(project, tasks),
             const Divider(height: 33, color: AppColors.border),
             _buildProgressSection(progress),
+                        const SizedBox(height: 18),
+            _buildProjectActionButtons(project),
           ],
         ),
       ),
@@ -280,9 +295,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           ),
         ),
         IconButton.filled(
-          onPressed: () {
-            // Branché au formulaire de tâche à l'étape F.
-          },
+                    onPressed: () => _openTaskForm(),
           icon: const Icon(Icons.add),
           tooltip: 'Ajouter une tâche',
           style: IconButton.styleFrom(
@@ -353,6 +366,146 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         );
       },
     );
+  }
+    /// Icône dossier à gauche, badge d'état à droite.
+  Widget _buildIconAndStateRow(ProjectState state) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _buildProjectIcon(),
+        _buildStateBadge(state),
+      ],
+    );
+  }
+
+  /// Pastille colorée : Non commencé / En cours / Terminé.
+  Widget _buildStateBadge(ProjectState state) {
+    final Color color = switch (state) {
+      ProjectState.nonCommence => AppColors.orange,
+      ProjectState.enCours => AppColors.purple,
+      ProjectState.termine => AppColors.green,
+    };
+    final Color softColor = switch (state) {
+      ProjectState.nonCommence => AppColors.orangeSoft,
+      ProjectState.enCours => AppColors.purpleSoft,
+      ProjectState.termine => AppColors.greenSoft,
+    };
+    final IconData? icon = switch (state) {
+      ProjectState.nonCommence => null,
+      ProjectState.enCours => Icons.schedule,
+      ProjectState.termine => Icons.check,
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: softColor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) Icon(icon, size: 12, color: color),
+          if (icon != null) const SizedBox(width: 4),
+          Text(
+            projectStateLabel(state),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Boutons Modifier et Supprimer le projet.
+  Widget _buildProjectActionButtons(Project project) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () => _openProjectForm(project),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: const Text('Modifier'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.text,
+              side: const BorderSide(color: AppColors.border),
+              minimumSize: const Size.fromHeight(44),
+              textStyle:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: _confirmAndDeleteProject,
+            icon: const Icon(Icons.delete_outline, size: 16),
+            label: const Text('Supprimer'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              backgroundColor: AppColors.danger.withValues(alpha: 0.08),
+              side: BorderSide(
+                color: AppColors.danger.withValues(alpha: 0.3),
+              ),
+              minimumSize: const Size.fromHeight(44),
+              textStyle:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Ouvre le formulaire de projet en mode modification.
+  void _openProjectForm(Project project) {
+    Navigator.pushNamed(context, Routes.projectForm, arguments: project);
+  }
+
+  /// Ouvre le formulaire de tâche : création (task == null) ou modification.
+  void _openTaskForm({Task? task}) {
+    Navigator.pushNamed(
+      context,
+      Routes.taskForm,
+      arguments: TaskFormArgs(widget.projectId, task),
+    );
+  }
+
+  /// Demande confirmation, supprime le projet puis revient en arrière.
+  Future<void> _confirmAndDeleteProject() async {
+    final bool isConfirmed = await showConfirmDialog(
+      context,
+      title: 'Supprimer le projet',
+      message: 'Ce projet et toutes ses tâches seront supprimés. Continuer ?',
+    );
+
+    // Après un await, on vérifie que l'écran existe encore.
+    if (!isConfirmed || !mounted) return;
+
+    context.read<DevTaskProvider>().deleteProject(widget.projectId);
+    Navigator.pop(context);
+  }
+
+  /// Demande confirmation puis supprime la tâche.
+  Future<void> _confirmAndDeleteTask(Task task) async {
+    final bool isConfirmed = await showConfirmDialog(
+      context,
+      title: 'Supprimer la tâche',
+      message: 'La tâche « ${task.title} » sera supprimée.',
+    );
+
+    if (!isConfirmed || !mounted) return;
+
+    context.read<DevTaskProvider>().deleteTask(task.id);
   }
   // Écran affiché si le projet n'existe plus (évite un plantage)
   Widget _buildProjectNotFoundScreen() {
