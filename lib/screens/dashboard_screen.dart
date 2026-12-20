@@ -1,13 +1,14 @@
 // Propriétaire : Diae
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/devtask_provider.dart';
 import '../utils/app_colors.dart';
-import '../widgets/progress_bar.dart';
+import '../utils/constants.dart';
+import '../widgets/project_card.dart';
 import '../widgets/stat_card.dart';
+import 'project_list_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -19,7 +20,6 @@ class DashboardScreen extends StatelessWidget {
     final done = provider.doneTaskCount;
     final percent = total == 0 ? 0 : (done * 100 / total).round();
     final recent = provider.projects.take(2).toList();
-    final dateFormat = DateFormat('dd/MM/yyyy');
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -27,101 +27,148 @@ class DashboardScreen extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           const _DashboardHero(),
-          // Les cartes remontent de 27 pixels sur l'en-tête, comme dans Figma.
+          // Tout le contenu remonte de 27 pixels sur l'en-tête, comme dans Figma.
           Transform.translate(
             offset: const Offset(0, -27),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // --- 1. Les 3 chiffres clés ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: StatCard(
-                          icon: Icons.folder_outlined,
-                          label: 'Projets',
-                          value: '${provider.projectCount}',
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: StatCard(
+                              icon: Icons.folder_outlined,
+                              label: 'Projets',
+                              value: '${provider.projectCount}',
+                            ),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: StatCard(
+                              icon: Icons.schedule,
+                              label: 'Tâches',
+                              value: '$total',
+                              color: AppColors.blue,
+                              softColor: AppColors.blueSoft,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: StatCard(
-                          icon: Icons.schedule,
-                          label: 'Tâches',
-                          value: '$total',
-                          color: AppColors.blue,
-                          softColor: AppColors.blueSoft,
-                        ),
+                      const SizedBox(height: 11),
+                      StatCard(
+                        icon: Icons.check,
+                        label: 'Tâches terminées',
+                        value: '$done',
+                        color: AppColors.green,
+                        softColor: AppColors.greenSoft,
+                        trailing: _CompletionPill(percent: percent),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 11),
-                  StatCard(
-                    icon: Icons.check,
-                    label: 'Tâches terminées',
-                    value: '$done',
-                    color: AppColors.green,
-                    softColor: AppColors.greenSoft,
-                    trailing: _CompletionPill(percent: percent),
-                  ),
+                ),
 
-                  // --- Projets récents (version temporaire) ---
-                  const SizedBox(height: 28),
-                  const Text(
-                    'Projets récents',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.text,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'Continuez là où vous vous êtes arrêté·e',
-                    style: TextStyle(fontSize: 11, color: AppColors.muted),
-                  ),
-                  const SizedBox(height: 14),
-                  if (recent.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(
-                        child: Text(
-                          'Aucun projet pour le moment.',
-                          style: TextStyle(color: AppColors.muted),
-                        ),
-                      ),
-                    ),
-                  for (final project in recent)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
+                // --- 2. Titre « Projets récents » + « Tout voir » ---
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 28, 12, 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              project.name,
-                              style: const TextStyle(
+                              'Projets récents',
+                              style: TextStyle(
+                                fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.text,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 5),
                             Text(
-                              'Échéance : ${dateFormat.format(project.dueDate)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.muted,
-                              ),
+                              'Continuez là où vous vous êtes arrêté·e',
+                              style: TextStyle(fontSize: 11, color: AppColors.muted),
                             ),
-                            const SizedBox(height: 12),
-                            ProgressBar(value: provider.progressOf(project.id)),
                           ],
                         ),
                       ),
+                      TextButton(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ProjectListScreen(),
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.purpleDark,
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Tout voir',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Icon(Icons.chevron_right, size: 16),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // --- 3. Les 2 projets récents (carte de Wissal) ---
+                if (recent.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(
+                      child: Text(
+                        'Aucun projet pour le moment.',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
                     ),
-                ],
-              ),
+                  ),
+                for (final project in recent)
+                  ProjectCard(
+                    project: project,
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      Routes.projectDetail,
+                      arguments: project.id,
+                    ),
+                  ),
+
+                // --- 4. Bouton « Créer un nouveau projet » ---
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: FilledButton.icon(
+                      onPressed: () =>
+                          Navigator.pushNamed(context, Routes.projectForm),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Créer un nouveau projet'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.purple,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
