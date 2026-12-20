@@ -1,9 +1,10 @@
 // Un group() par membre : n'écris QUE dans ton group.
 
+import 'package:devtask/models/project.dart';
 import 'package:devtask/models/task.dart';
 import 'package:devtask/providers/devtask_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:devtask/models/project.dart';
+
 
 void main() {
   // Socle : vérifie le cœur avec les données de démo (ne pas modifier).
@@ -98,7 +99,32 @@ void main() {
 
   // ===== Safae =====
   group('Safae', () {
-    // TODO Safae
+    final nouveau = Project(id: 'x', name: 'Test', dueDate: DateTime(2027, 1, 1));
+
+    test('addProject ajoute le projet', () {
+      final p = DevTaskProvider();
+      p.addProject(nouveau);
+      expect(p.projects.length, 4); // 3 projets de démo + 1
+      expect(p.projectById('x')?.name, 'Test');
+    });
+
+    test('updateProject change le nom et l\'échéance', () {
+      final p = DevTaskProvider();
+      // copyWith crée une copie du projet avec seulement les champs changés.
+      p.updateProject(p
+          .projectById('p1')!
+          .copyWith(name: 'Nouveau nom', dueDate: DateTime(2027, 5, 1)));
+      expect(p.projectById('p1')?.name, 'Nouveau nom');
+      expect(p.projectById('p1')?.dueDate, DateTime(2027, 5, 1));
+    });
+
+    test('deleteProject supprime aussi ses tâches', () {
+      final p = DevTaskProvider();
+      p.deleteProject('p1'); // p1 a 4 tâches dans les données de démo
+      expect(p.projectById('p1'), isNull);
+      expect(p.tasksOf('p1'), isEmpty);
+      expect(p.tasks.length, 3); // 7 - 4 = 3 tâches restantes
+    });
   });
   // ===== fin Safae =====
 
