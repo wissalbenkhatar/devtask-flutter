@@ -37,10 +37,33 @@ void main() {
       expect(p.newId(), isNot(p.newId()));
     });
   });
+  // ===== Diae : tableau de bord =====
+  group('Diae - compteurs du tableau de bord', () {
+    test('les compteurs reflètent les données', () {
+      final provider = DevTaskProvider(
+        projects: [
+          Project(id: 'a', name: 'Projet A', dueDate: DateTime(2027, 1, 1)),
+          Project(id: 'b', name: 'Projet B', dueDate: DateTime(2027, 1, 1)),
+        ],
+        tasks: [
+          Task(id: '1', projectId: 'a', title: 'T1', status: TaskStatus.termine),
+          Task(id: '2', projectId: 'a', title: 'T2'),
+          Task(id: '3', projectId: 'b', title: 'T3', status: TaskStatus.termine),
+        ],
+      );
 
-  // ===== Diae =====
-  group('Diae', () {
-    // TODO Diae
+      expect(provider.projectCount, 2);
+      expect(provider.taskCount, 3);
+      expect(provider.doneTaskCount, 2);
+    });
+
+    test('sans données, tous les compteurs valent 0', () {
+      final provider = DevTaskProvider(projects: [], tasks: []);
+
+      expect(provider.projectCount, 0);
+      expect(provider.taskCount, 0);
+      expect(provider.doneTaskCount, 0);
+    });
   });
   // ===== fin Diae =====
 
