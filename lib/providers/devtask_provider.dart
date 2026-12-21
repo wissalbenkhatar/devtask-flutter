@@ -116,12 +116,29 @@ class DevTaskProvider extends ChangeNotifier {
 
   // ===== fin Wissal =====
 
-  // ===== Marawa : détail du projet =====
-  void changeStatus(String taskId, TaskStatus status) =>
-      throw UnimplementedError('TODO Marawa');
+  // ===== Marwa : détail du projet =====
+  // Change le statut d'une tâche. Ne fait rien si l'id n'existe pas
+  void changeStatus(String taskId, TaskStatus status) {
+    for (int i = 0; i < _tasks.length; i++) {
+      if (_tasks[i].id == taskId) {
+        _tasks[i] = _tasks[i].copyWith(status: status);
+        notifyListeners();
+        return;
+      }
+    }
+  }
 
-  void deleteTask(String id) => throw UnimplementedError('TODO Marawa');
-  // ===== fin Marawa =====
+  // Supprime une tâche. Ne fait rien si l'id n'existe pas
+  void deleteTask(String id) {
+    for (int i = 0; i < _tasks.length; i++) {
+      if (_tasks[i].id == id) {
+        _tasks.removeAt(i);
+        notifyListeners();
+        return;
+      }
+    }
+  }
+  // ==== =====
 
   // ===== Safae : formulaire de projet =====
   void addProject(Project p) {
