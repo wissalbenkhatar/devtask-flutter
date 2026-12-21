@@ -13,8 +13,8 @@ import '../widgets/empty_state.dart';
 import '../widgets/confirm_dialog.dart';
 import '../models/member.dart';
 import '../widgets/task_tile.dart';
+//permet de définir les filtres disponibles 
 enum TaskFilter { all, remaining }
-/// Écran 3 : détail d'un projet (route '/project-detail').
 class ProjectDetailScreen extends StatefulWidget {
   const ProjectDetailScreen({super.key, required this.projectId});
  final String projectId;
@@ -38,6 +38,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     // récupérer le taux de progression
     final double progress = provider.progressOf(widget.projectId);
     final List<Task> visibleTasks = _applySelectedFilter(tasks);
+    //etat projet
         final ProjectState projectState = provider.stateOf(widget.projectId);
 
     return Scaffold(
@@ -121,7 +122,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Petite icône dossier sur fond violet pâle.
   Widget _buildProjectIcon() {
     return Container(
       width: 44,
@@ -205,7 +205,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Nombre de membres différents affectés aux tâches du projet (assigneeId:id de membre affecté à une tache)
+  // Nombre de membres différents affectés aux tâches du projet (assigneeId:id de membre affecté à une tache)
   int _countTeamMembers(List<Task> tasks) {
     final Set<String> memberIds = {};
     for (final Task task in tasks) {
@@ -250,7 +250,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Garde seulement les tâches correspondant au filtre choisi.
+  // Garde seulement les tâches correspondant au filtre choisi
   List<Task> _applySelectedFilter(List<Task> tasks) {
     if (_selectedFilter == TaskFilter.remaining) {
       return tasks.where((task) => task.status != TaskStatus.termine).toList();
@@ -258,14 +258,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     return tasks;
   }
 
-  /// Change le filtre et redessine l'écran.
+  // Change le filtre et redessine l'écran
   void _selectFilter(TaskFilter filter) {
     setState(() {
       _selectedFilter = filter;
     });
   }
 
-  /// Texte du compteur : « 1 sur 4 terminée ».
+  //Texte du compteur : « 1 sur 4 terminée »
   String _taskCounterText(List<Task> tasks) {
     if (tasks.isEmpty) return 'Aucune tâche';
 
@@ -275,7 +275,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     return '$doneCount sur ${tasks.length} $word';
   }
 
-  /// Titre « Tâches du projet », compteur et bouton +.
+
   Widget _buildTasksSectionHeader(List<Task> tasks) {
     return Row(
       children: [
@@ -313,7 +313,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Les deux filtres : Toutes / Restantes.
+ 
   Widget _buildFilterChips() {
     return Row(
       children: [
@@ -324,7 +324,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Un bouton de filtre, violet quand il est sélectionné.
+  // boutton de filtre violet
   Widget _buildFilterChip({required String label, required TaskFilter filter}) {
     final bool isSelected = _selectedFilter == filter;
 
@@ -344,8 +344,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Liste des tâches, ou un message si elle est vide.
-   /// Liste des tâches, ou un message si elle est vide.
+  
+   // Liste des tâches, ou un message si elle est vide
   Widget _buildTaskList({
     required DevTaskProvider provider,
     required List<Task> allTasks,
@@ -376,14 +376,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Membre responsable d'une tâche (null si « Non affectée »).
+  // Membre responsable d'une tâche (null si « Non affectée »)
   Member? _findAssignee(Task task, DevTaskProvider provider) {
     final String? assigneeId = task.assigneeId;
     if (assigneeId == null) return null;
     return provider.memberById(assigneeId);
   }
 
-  /// Demande au provider de changer le statut d'une tâche.
+  // Demande au provider de changer le statut d'une tâche
   void _changeTaskStatus(Task task, TaskStatus newStatus) {
     context.read<DevTaskProvider>().changeStatus(task.id, newStatus);
   }
@@ -391,7 +391,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     
   
   
-    /// Icône dossier à gauche, badge d'état à droite.
+    // Icône dossier à gauche, badge d'état à droite
   Widget _buildIconAndStateRow(ProjectState state) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -402,7 +402,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Pastille colorée : Non commencé / En cours / Terminé.
+  // Pastille colorée : Non commencé / En cours / Terminé
   Widget _buildStateBadge(ProjectState state) {
     final Color color = switch (state) {
       ProjectState.nonCommence => AppColors.orange,
@@ -444,7 +444,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Boutons Modifier et Supprimer le projet.
+  // Boutons Modifier et Supprimer le projet
   Widget _buildProjectActionButtons(Project project) {
     return Row(
       children: [
@@ -490,12 +490,12 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Ouvre le formulaire de projet en mode modification.
+  //Ouvre le formulaire de projet en mode modification
   void _openProjectForm(Project project) {
     Navigator.pushNamed(context, Routes.projectForm, arguments: project);
   }
 
-  /// Ouvre le formulaire de tâche : création (task == null) ou modification.
+  //Ouvre le formulaire de tâche : création (task == null) ou modification
   void _openTaskForm({Task? task}) {
     Navigator.pushNamed(
       context,
@@ -504,7 +504,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// Demande confirmation, supprime le projet puis revient en arrière.
+  // Demande confirmation, supprime le projet puis revient en arrière
   Future<void> _confirmAndDeleteProject() async {
     final bool isConfirmed = await showConfirmDialog(
       context,
@@ -512,14 +512,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       message: 'Ce projet et toutes ses tâches seront supprimés. Continuer ?',
     );
 
-    // Après un await, on vérifie que l'écran existe encore.
+    // Après un await, on vérifie que l'écran existe encore
     if (!isConfirmed || !mounted) return;
 
     context.read<DevTaskProvider>().deleteProject(widget.projectId);
     Navigator.pop(context);
   }
 
-  /// Demande confirmation puis supprime la tâche.
+  // Demande confirmation puis supprime la tâche
   Future<void> _confirmAndDeleteTask(Task task) async {
     final bool isConfirmed = await showConfirmDialog(
       context,

@@ -115,8 +115,8 @@ class DevTaskProvider extends ChangeNotifier {
 
   // ===== fin Wissal =====
 
-  // ===== Marawa : détail du projet =====
-  /// Change le statut d'une tâche. Ne fait rien si l'id n'existe pas.
+  // ===== Marwa : détail du projet =====
+  // Change le statut d'une tâche. Ne fait rien si l'id n'existe pas
   void changeStatus(String taskId, TaskStatus status) {
     for (int i = 0; i < _tasks.length; i++) {
       if (_tasks[i].id == taskId) {
@@ -127,7 +127,7 @@ class DevTaskProvider extends ChangeNotifier {
     }
   }
 
-  /// Supprime une tâche. Ne fait rien si l'id n'existe pas.
+  // Supprime une tâche. Ne fait rien si l'id n'existe pas
   void deleteTask(String id) {
     for (int i = 0; i < _tasks.length; i++) {
       if (_tasks[i].id == id) {
@@ -137,7 +137,7 @@ class DevTaskProvider extends ChangeNotifier {
       }
     }
   }
-  // ===== fin Marawa =====
+  // ==== =====
 
   // ===== Safae : formulaire de projet =====
   void addProject(Project p) => throw UnimplementedError('TODO Safae');
