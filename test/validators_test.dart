@@ -20,7 +20,15 @@ void main() {
 
   // ===== Kaoutar =====
   group('Kaoutar', () {
-    // TODO Kaoutar : validateTaskTitle
+    test('titre vide ou composé d’espaces refusé', () {
+      expect(validateTaskTitle(''), isNotNull);
+      expect(validateTaskTitle('   '), isNotNull);
+      expect(validateTaskTitle(null), isNotNull);
+    });
+
+    test('titre valide accepté', () {
+      expect(validateTaskTitle('Créer une tâche'), isNull);
+    });
   });
   // ===== fin Kaoutar =====
 }

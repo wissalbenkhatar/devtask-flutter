@@ -146,8 +146,24 @@ class DevTaskProvider extends ChangeNotifier {
 
   // ===== Kaoutar : formulaire de tâche =====
   /// Retourne false (sans rien modifier) si le projet n'existe pas.
-  bool addTask(Task t) => throw UnimplementedError('TODO Kaoutar');
+  bool addTask(Task t) {
+    if(projectById(t.projectId) == null)
+      {
+        return false;
+      }
+    _tasks.add(t);
+    notifyListeners();
+    return true;
+  }
 
-  void updateTask(Task t) => throw UnimplementedError('TODO Kaoutar');
+
+
+  void updateTask(Task t)
+  {
+    final index=_tasks.indexWhere((task)=>task.id==t.id);
+    if(index==-1) return ;
+    _tasks[index]=t;
+    notifyListeners();
+  }
   // ===== fin Kaoutar =====
 }

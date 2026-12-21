@@ -19,6 +19,10 @@ String? validateDueDate(DateTime? value) {
 
 // ===== Kaoutar : formulaire de tâche =====
 String? validateTaskTitle(String? value) {
-  throw UnimplementedError('TODO Kaoutar');
+  if (value == null || value.trim().isEmpty) {
+    return 'Veuillez saisir un titre.';
+  }
+
+  return null;
 }
 // ===== fin Kaoutar =====
