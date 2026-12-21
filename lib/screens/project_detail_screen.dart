@@ -10,8 +10,9 @@ import '../utils/app_colors.dart';
 import '../widgets/progress_bar.dart';
 import '../utils/constants.dart';
 import '../widgets/empty_state.dart';
-import '../utils/constants.dart';
 import '../widgets/confirm_dialog.dart';
+import '../models/member.dart';
+import '../widgets/task_tile.dart';
 enum TaskFilter { all, remaining }
 /// Écran 3 : détail d'un projet (route '/project-detail').
 class ProjectDetailScreen extends StatefulWidget {
@@ -55,7 +56,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           const SizedBox(height: 12),
           _buildFilterChips(),
           const SizedBox(height: 12),
-          _buildTaskList(allTasks: tasks, visibleTasks: visibleTasks),
+                    _buildTaskList(
+            provider: provider,
+            allTasks: tasks,
+            visibleTasks: visibleTasks,
+          ),
                   const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => _openTaskForm(),
@@ -340,7 +345,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   }
 
   /// Liste des tâches, ou un message si elle est vide.
+   /// Liste des tâches, ou un message si elle est vide.
   Widget _buildTaskList({
+    required DevTaskProvider provider,
     required List<Task> allTasks,
     required List<Task> visibleTasks,
   }) {
@@ -357,16 +364,33 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       itemBuilder: (context, index) {
         final Task task = visibleTasks[index];
 
-        // Ligne provisoire : remplacée par TaskTile 
-        return Card(
-          child: ListTile(
-            title: Text(task.title),
-            subtitle: Text(statusLabel(task.status)),
-          ),
+        return TaskTile(
+          task: task,
+          assignee: _findAssignee(task, provider),
+          onStatusChanged: (TaskStatus newStatus) =>
+              _changeTaskStatus(task, newStatus),
+          onTap: () => _openTaskForm(task: task),
+          onDelete: () => _confirmAndDeleteTask(task),
         );
       },
     );
   }
+
+  /// Membre responsable d'une tâche (null si « Non affectée »).
+  Member? _findAssignee(Task task, DevTaskProvider provider) {
+    final String? assigneeId = task.assigneeId;
+    if (assigneeId == null) return null;
+    return provider.memberById(assigneeId);
+  }
+
+  /// Demande au provider de changer le statut d'une tâche.
+  void _changeTaskStatus(Task task, TaskStatus newStatus) {
+    context.read<DevTaskProvider>().changeStatus(task.id, newStatus);
+  }
+
+    
+  
+  
     /// Icône dossier à gauche, badge d'état à droite.
   Widget _buildIconAndStateRow(ProjectState state) {
     return Row(
