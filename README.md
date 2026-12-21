@@ -41,6 +41,8 @@ Organisation de l'équipe, branches et règles Git : voir [CONTRIBUTING.md](CONT
 
 ## Choix techniques par écran
 
+### Formulaire de projet (Safae)
+Cet écran sert à créer un projet ou à modifier un projet existant : si on lui passe un `Project`, les champs sont pré-remplis (modification), sinon il est vide (création). C'est un `StatefulWidget`, car il garde en mémoire les textes saisis (`TextEditingController`) et la date choisie avec `showDatePicker`. La validation utilise un `Form` avec une `GlobalKey<FormState>` : chaque champ a un `validator` qui vient de `validators.dart` (nom vide ou fait d'espaces refusé, échéance obligatoire). Les données passent par le `DevTaskProvider` : `addProject` et `updateProject` modifient la liste, et `deleteProject` supprime aussi les tâches du projet (suppression en cascade). Chaque méthode appelle `notifyListeners()` pour mettre à jour tous les écrans. Les règles sont vérifiées par des tests dans `validators_test.dart` et `provider_test.dart`.
 
 ## Captures d'écran
 Voir le dossier `screenshots/`.
