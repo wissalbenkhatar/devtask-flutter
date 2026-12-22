@@ -77,7 +77,10 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [DashboardScreen(), ProjectListScreen()],
+        children: [
+          DashboardScreen(onSeeAll: () => setState(() => _index = 1)),
+          const ProjectListScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

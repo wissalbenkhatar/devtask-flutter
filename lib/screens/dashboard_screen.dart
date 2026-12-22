@@ -8,10 +8,11 @@ import '../utils/app_colors.dart';
 import '../utils/constants.dart';
 import '../widgets/project_card.dart';
 import '../widgets/stat_card.dart';
-import 'project_list_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.onSeeAll});
+
+  final VoidCallback? onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -99,12 +100,7 @@ class DashboardScreen extends StatelessWidget {
                         ),
                       ),
                       TextButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ProjectListScreen(),
-                          ),
-                        ),
+                        onPressed: onSeeAll,
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.purpleDark,
                         ),
