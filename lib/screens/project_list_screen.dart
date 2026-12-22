@@ -84,26 +84,6 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                     ],
                   ),
                 ),
-                InkWell(
-                  onTap: _newProject,
-                  borderRadius: BorderRadius.circular(13),
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AppColors.purple,
-                      borderRadius: BorderRadius.circular(13),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x3D8B7CF6),
-                          blurRadius: 15,
-                          offset: Offset(0, 7),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(Icons.add, color: Colors.white),
-                  ),
-                ),
               ],
             ),
           ),
