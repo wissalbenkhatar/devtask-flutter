@@ -45,7 +45,11 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           Container(
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(
-                22, MediaQuery.of(context).padding.top + 22, 22, 20),
+              22,
+              MediaQuery.of(context).padding.top + 22,
+              22,
+              20,
+            ),
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -79,7 +83,9 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                             ? '$total projets au total'
                             : '$total projet au total',
                         style: const TextStyle(
-                            fontSize: 11, color: AppColors.muted),
+                          fontSize: 11,
+                          color: AppColors.muted,
+                        ),
                       ),
                     ],
                   ),
@@ -97,8 +103,11 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                 style: const TextStyle(fontSize: 12, color: AppColors.text),
                 decoration: InputDecoration(
                   hintText: 'Rechercher un projet...',
-                  prefixIcon: const Icon(Icons.search,
-                      size: 19, color: AppColors.muted),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    size: 19,
+                    color: AppColors.muted,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(color: AppColors.border),
@@ -136,24 +145,24 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                 ? const EmptyState(message: 'Aucun projet')
                 : projects.isEmpty
                 ? const EmptyState(
-              message: 'Aucun résultat',
-              icon: Icons.search_off,
-            )
+                    message: 'Aucun résultat',
+                    icon: Icons.search_off,
+                  )
                 : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
-              itemCount: projects.length,
-              itemBuilder: (context, index) {
-                final project = projects[index];
-                return ProjectCard(
-                  project: project,
-                  onTap: () => Navigator.pushNamed(
-                    context,
-                    Routes.projectDetail,
-                    arguments: project.id,
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+                    itemCount: projects.length,
+                    itemBuilder: (context, index) {
+                      final project = projects[index];
+                      return ProjectCard(
+                        project: project,
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          Routes.projectDetail,
+                          arguments: project.id,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),
@@ -179,7 +188,8 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
         ),
         shape: StadiumBorder(
           side: BorderSide(
-              color: selected ? AppColors.purple : AppColors.border),
+            color: selected ? AppColors.purple : AppColors.border,
+          ),
         ),
         onSelected: (_) => setState(() => _filter = state),
       ),

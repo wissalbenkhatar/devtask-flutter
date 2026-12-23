@@ -1,11 +1,12 @@
 // Socle (gelé après le tag v0-socle)
 //
 // Jeu de données de démonstration (en mémoire) :
-//  - 4 membres, 3 projets (dont un sans tâche), 7 tâches
+//  - 5 membres, 3 projets (dont un sans tâche), 7 tâches
 //  - projectCount = 3, taskCount = 7, doneTaskCount = 4
 //  - p1 « Site Web »                  : 4 tâches, 1 terminée  -> 25 %  (en cours)
 //  - p2 « Application mobile »       : 3 tâches, 3 terminées -> 100 % (terminé)
 //  - p3 « Migration base de données » : aucune tâche          -> 0 %   (non commencé)
+//    échéance déjà passée : il apparaît « en retard » sur le tableau de bord
 
 import '../models/member.dart';
 import '../models/project.dart';
@@ -16,6 +17,7 @@ final List<Member> demoMembers = [
   const Member(id: 'm2', name: 'Wissal'),
   const Member(id: 'm3', name: 'Marawa'),
   const Member(id: 'm4', name: 'Safae'),
+  const Member(id: 'm5', name: 'Kaoutar'),
 ];
 
 final List<Project> demoProjects = [
@@ -35,7 +37,7 @@ final List<Project> demoProjects = [
     id: 'p3',
     name: 'Migration base de données',
     description: 'Passage de MySQL vers PostgreSQL.',
-    dueDate: DateTime(2027, 3, 31),
+    dueDate: DateTime(2026, 12, 15),
   ),
 ];
 

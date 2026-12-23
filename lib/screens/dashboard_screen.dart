@@ -21,7 +21,8 @@ class DashboardScreen extends StatelessWidget {
     final total = provider.taskCount;
     final done = provider.doneTaskCount;
     final percent = total == 0 ? 0 : (done * 100 / total).round();
-    final recent = provider.projects.take(2).toList();
+    // Les 2 derniers projets ajoutés : un projet créé apparaît en premier.
+    final recent = provider.projects.reversed.take(2).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -101,7 +102,10 @@ class DashboardScreen extends StatelessWidget {
                             SizedBox(height: 5),
                             Text(
                               'Continuez là où vous vous êtes arrêté·e',
-                              style: TextStyle(fontSize: 11, color: AppColors.muted),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.muted,
+                              ),
                             ),
                           ],
                         ),
@@ -214,8 +218,11 @@ class _DashboardHero extends StatelessWidget {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.check,
-                          size: 18, color: AppColors.purple),
+                      child: const Icon(
+                        Icons.check,
+                        size: 18,
+                        color: AppColors.purple,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     const Text(
@@ -238,8 +245,11 @@ class _DashboardHero extends StatelessWidget {
                           width: 3,
                         ),
                       ),
-                      child: const Icon(Icons.person_outline,
-                          size: 20, color: AppColors.purple),
+                      child: const Icon(
+                        Icons.person_outline,
+                        size: 20,
+                        color: AppColors.purple,
+                      ),
                     ),
                   ],
                 ),

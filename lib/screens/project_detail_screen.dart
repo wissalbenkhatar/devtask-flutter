@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../models/project.dart';
 import '../models/task.dart';
 import '../providers/devtask_provider.dart';
@@ -13,22 +14,24 @@ import '../widgets/empty_state.dart';
 import '../widgets/confirm_dialog.dart';
 import '../models/member.dart';
 import '../widgets/task_tile.dart';
-//permet de définir les filtres disponibles 
+
+//permet de définir les filtres disponibles
 enum TaskFilter { all, remaining }
+
 class ProjectDetailScreen extends StatefulWidget {
   const ProjectDetailScreen({super.key, required this.projectId});
- final String projectId;
+  final String projectId;
   @override
   State<ProjectDetailScreen> createState() => _ProjectDetailScreenState();
 }
 
 class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
-   TaskFilter _selectedFilter = TaskFilter.all;
-   @override
+  TaskFilter _selectedFilter = TaskFilter.all;
+  @override
   Widget build(BuildContext context) {
     //lit le provider et relie l'écran à ses changements
     final DevTaskProvider provider = context.watch<DevTaskProvider>();
-   //récupérer le projet par son id
+    //récupérer le projet par son id
     final Project? project = provider.projectById(widget.projectId);
     if (project == null) {
       return _buildProjectNotFoundScreen();
@@ -39,13 +42,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     final double progress = provider.progressOf(widget.projectId);
     final List<Task> visibleTasks = _applySelectedFilter(tasks);
     //etat projet
-        final ProjectState projectState = provider.stateOf(widget.projectId);
+    final ProjectState projectState = provider.stateOf(widget.projectId);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Détails du projet')),
       body: ListView(
         padding: const EdgeInsets.all(20),
-                children: [
+        children: [
           _buildProjectSummaryCard(
             project: project,
             tasks: tasks,
@@ -57,29 +60,27 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           const SizedBox(height: 12),
           _buildFilterChips(),
           const SizedBox(height: 12),
-                    _buildTaskList(
+          _buildTaskList(
             provider: provider,
             allTasks: tasks,
             visibleTasks: visibleTasks,
           ),
-                  const SizedBox(height: 16),
+          const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => _openTaskForm(),
             icon: const Icon(Icons.add),
             label: const Text('Ajouter une tâche'),
           ),
         ],
-                  
       ),
-      
     );
   }
 
- Widget _buildProjectSummaryCard({
+  Widget _buildProjectSummaryCard({
     required Project project,
     required List<Task> tasks,
     required double progress,
-        required ProjectState state,
+    required ProjectState state,
   }) {
     return Card(
       child: Padding(
@@ -87,7 +88,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-                        _buildIconAndStateRow(state),
+            _buildIconAndStateRow(state),
             const SizedBox(height: 16),
             Text(
               project.name,
@@ -114,7 +115,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             _buildDueDateAndTeamRow(project, tasks),
             const Divider(height: 33, color: AppColors.border),
             _buildProgressSection(progress),
-                        const SizedBox(height: 18),
+            const SizedBox(height: 18),
             _buildProjectActionButtons(project),
           ],
         ),
@@ -134,14 +135,15 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  // Ligne ÉCHÉANCE  et ÉQUIPE 
+  // Ligne ÉCHÉANCE  et ÉQUIPE
   Widget _buildDueDateAndTeamRow(Project project, List<Task> tasks) {
     final String dueDateText = DateFormat('dd/MM/yyyy').format(project.dueDate);
-   //compter le nbr des membres
+    //compter le nbr des membres
     final int teamSize = _countTeamMembers(tasks);
-    final String teamText =
-        teamSize <= 1 ? '$teamSize membre' : '$teamSize membres';
-//organiser les infos horizontalement
+    final String teamText = teamSize <= 1
+        ? '$teamSize membre'
+        : '$teamSize membres';
+    //organiser les infos horizontalement
     return Row(
       children: [
         Expanded(
@@ -168,7 +170,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
- // construction d'un bloc d'infos
+  // construction d'un bloc d'infos
   Widget _buildInfoItem({
     required String label,
     required IconData icon,
@@ -217,7 +219,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     return memberIds.length;
   }
 
- //progression globale
+  //progression globale
   Widget _buildProgressSection(double progress) {
     final int percent = (progress * 100).round();
 
@@ -269,12 +271,12 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   String _taskCounterText(List<Task> tasks) {
     if (tasks.isEmpty) return 'Aucune tâche';
 
-    final int doneCount =
-        tasks.where((task) => task.status == TaskStatus.termine).length;
+    final int doneCount = tasks
+        .where((task) => task.status == TaskStatus.termine)
+        .length;
     final String word = doneCount > 1 ? 'terminées' : 'terminée';
     return '$doneCount sur ${tasks.length} $word';
   }
-
 
   Widget _buildTasksSectionHeader(List<Task> tasks) {
     return Row(
@@ -300,7 +302,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           ),
         ),
         IconButton.filled(
-                    onPressed: () => _openTaskForm(),
+          onPressed: () => _openTaskForm(),
           icon: const Icon(Icons.add),
           tooltip: 'Ajouter une tâche',
           style: IconButton.styleFrom(
@@ -313,7 +315,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
- 
   Widget _buildFilterChips() {
     return Row(
       children: [
@@ -344,16 +345,16 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  
-   // Liste des tâches, ou un message si elle est vide
+  // Liste des tâches, ou un message si elle est vide
   Widget _buildTaskList({
     required DevTaskProvider provider,
     required List<Task> allTasks,
     required List<Task> visibleTasks,
   }) {
     if (visibleTasks.isEmpty) {
-      final String message =
-          allTasks.isEmpty ? 'Aucune tâche' : 'Aucune tâche restante';
+      final String message = allTasks.isEmpty
+          ? 'Aucune tâche'
+          : 'Aucune tâche restante';
       return EmptyState(message: message, icon: Icons.checklist_outlined);
     }
 
@@ -388,17 +389,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     context.read<DevTaskProvider>().changeStatus(task.id, newStatus);
   }
 
-    
-  
-  
-    // Icône dossier à gauche, badge d'état à droite
+  // Icône dossier à gauche, badge d'état à droite
   Widget _buildIconAndStateRow(ProjectState state) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        _buildProjectIcon(),
-        _buildStateBadge(state),
-      ],
+      children: [_buildProjectIcon(), _buildStateBadge(state)],
     );
   }
 
@@ -457,8 +452,10 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               foregroundColor: AppColors.text,
               side: const BorderSide(color: AppColors.border),
               minimumSize: const Size.fromHeight(44),
-              textStyle:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -474,12 +471,12 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.danger,
               backgroundColor: AppColors.danger.withValues(alpha: 0.08),
-              side: BorderSide(
-                color: AppColors.danger.withValues(alpha: 0.3),
-              ),
+              side: BorderSide(color: AppColors.danger.withValues(alpha: 0.3)),
               minimumSize: const Size.fromHeight(44),
-              textStyle:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -531,6 +528,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
 
     context.read<DevTaskProvider>().deleteTask(task.id);
   }
+
   // Écran affiché si le projet n'existe plus (évite un plantage)
   Widget _buildProjectNotFoundScreen() {
     return Scaffold(
@@ -538,5 +536,4 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       body: const Center(child: Text('Projet introuvable')),
     );
   }
-
 }

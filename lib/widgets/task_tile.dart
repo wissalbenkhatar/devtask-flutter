@@ -93,8 +93,11 @@ class TaskTile extends StatelessWidget {
           radius: 10,
           backgroundColor: AppColors.purpleSoft,
           child: assignee == null
-              ? const Icon(Icons.person_outline,
-                  size: 12, color: AppColors.purple)
+              ? const Icon(
+                  Icons.person_outline,
+                  size: 12,
+                  color: AppColors.purple,
+                )
               : Text(
                   _initialsOf(name),
                   style: const TextStyle(
@@ -105,7 +108,10 @@ class TaskTile extends StatelessWidget {
                 ),
         ),
         const SizedBox(width: 6),
-        Text(name, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text(
+          name,
+          style: const TextStyle(fontSize: 11, color: AppColors.muted),
+        ),
       ],
     );
   }

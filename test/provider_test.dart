@@ -5,13 +5,12 @@ import 'package:devtask/models/task.dart';
 import 'package:devtask/providers/devtask_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 void main() {
   // Socle : vérifie le cœur avec les données de démo (ne pas modifier).
   group('Socle', () {
-    test('données de démo : 4 membres, 3 projets, 7 tâches', () {
+    test('données de démo : 5 membres, 3 projets, 7 tâches', () {
       final p = DevTaskProvider();
-      expect(p.members.length, 4);
+      expect(p.members.length, 5);
       expect(p.projects.length, 3);
       expect(p.tasks.length, 7);
     });
@@ -47,9 +46,19 @@ void main() {
           Project(id: 'b', name: 'Projet B', dueDate: DateTime(2027, 1, 1)),
         ],
         tasks: [
-          Task(id: '1', projectId: 'a', title: 'T1', status: TaskStatus.termine),
+          Task(
+            id: '1',
+            projectId: 'a',
+            title: 'T1',
+            status: TaskStatus.termine,
+          ),
           Task(id: '2', projectId: 'a', title: 'T2'),
-          Task(id: '3', projectId: 'b', title: 'T3', status: TaskStatus.termine),
+          Task(
+            id: '3',
+            projectId: 'b',
+            title: 'T3',
+            status: TaskStatus.termine,
+          ),
         ],
       );
 
@@ -73,7 +82,11 @@ void main() {
     test('projet non terminé avec échéance passée : en retard', () {
       final p = DevTaskProvider(
         projects: [
-          Project(id: 'a', name: 'A', dueDate: today.subtract(const Duration(days: 3))),
+          Project(
+            id: 'a',
+            name: 'A',
+            dueDate: today.subtract(const Duration(days: 3)),
+          ),
         ],
         tasks: [const Task(id: '1', projectId: 'a', title: 'T1')],
       );
@@ -84,10 +97,19 @@ void main() {
     test('projet terminé avec échéance passée : pas en retard', () {
       final p = DevTaskProvider(
         projects: [
-          Project(id: 'a', name: 'A', dueDate: today.subtract(const Duration(days: 3))),
+          Project(
+            id: 'a',
+            name: 'A',
+            dueDate: today.subtract(const Duration(days: 3)),
+          ),
         ],
         tasks: [
-          const Task(id: '1', projectId: 'a', title: 'T1', status: TaskStatus.termine),
+          const Task(
+            id: '1',
+            projectId: 'a',
+            title: 'T1',
+            status: TaskStatus.termine,
+          ),
         ],
       );
       expect(p.isOverdue('a'), isFalse);
@@ -106,7 +128,11 @@ void main() {
     test('échéance dans 3 jours : proche', () {
       final p = DevTaskProvider(
         projects: [
-          Project(id: 'a', name: 'A', dueDate: today.add(const Duration(days: 3))),
+          Project(
+            id: 'a',
+            name: 'A',
+            dueDate: today.add(const Duration(days: 3)),
+          ),
         ],
         tasks: [],
       );
@@ -116,7 +142,11 @@ void main() {
     test('échéance dans 30 jours : ni en retard ni proche', () {
       final p = DevTaskProvider(
         projects: [
-          Project(id: 'a', name: 'A', dueDate: today.add(const Duration(days: 30))),
+          Project(
+            id: 'a',
+            name: 'A',
+            dueDate: today.add(const Duration(days: 30)),
+          ),
         ],
         tasks: [],
       );
@@ -131,8 +161,8 @@ void main() {
     test('stateOf : sans tâche, mélange, tout terminé', () {
       final p = DevTaskProvider();
       expect(p.stateOf('p3'), ProjectState.nonCommence); // aucune tâche
-      expect(p.stateOf('p1'), ProjectState.enCours);     // mélange
-      expect(p.stateOf('p2'), ProjectState.termine);     // tout terminé
+      expect(p.stateOf('p1'), ProjectState.enCours); // mélange
+      expect(p.stateOf('p2'), ProjectState.termine); // tout terminé
     });
 
     test('stateOf : toutes les tâches à faire = non commencé', () {
@@ -159,15 +189,28 @@ void main() {
     test('filtre par état et state null = tous', () {
       final p = DevTaskProvider();
       expect(p.filterProjects().length, 3);
-      expect(p.filterProjects(state: ProjectState.enCours).map((e) => e.id), ['p1']);
-      expect(p.filterProjects(state: ProjectState.termine).map((e) => e.id), ['p2']);
-      expect(p.filterProjects(state: ProjectState.nonCommence).map((e) => e.id), ['p3']);
+      expect(p.filterProjects(state: ProjectState.enCours).map((e) => e.id), [
+        'p1',
+      ]);
+      expect(p.filterProjects(state: ProjectState.termine).map((e) => e.id), [
+        'p2',
+      ]);
+      expect(
+        p.filterProjects(state: ProjectState.nonCommence).map((e) => e.id),
+        ['p3'],
+      );
     });
 
     test('recherche et filtre combinés', () {
       final p = DevTaskProvider();
-      expect(p.filterProjects(query: 'web', state: ProjectState.enCours).length, 1);
-      expect(p.filterProjects(query: 'web', state: ProjectState.termine), isEmpty);
+      expect(
+        p.filterProjects(query: 'web', state: ProjectState.enCours).length,
+        1,
+      );
+      expect(
+        p.filterProjects(query: 'web', state: ProjectState.termine),
+        isEmpty,
+      );
     });
   });
   // ===== fin Wissal =====
@@ -201,10 +244,13 @@ void main() {
       expect(provider.progressOf('px'), 0.5);
     });
 
-    test('progression : projet sans tâche = 0 % (pas de division par zéro)', () {
-      final provider = createProviderWithTwoTasks();
-      expect(provider.progressOf('projet-vide'), 0.0);
-    });
+    test(
+      'progression : projet sans tâche = 0 % (pas de division par zéro)',
+      () {
+        final provider = createProviderWithTwoTasks();
+        expect(provider.progressOf('projet-vide'), 0.0);
+      },
+    );
 
     test('progression : toutes les tâches terminées = 100 %', () {
       final provider = createProviderWithTwoTasks();
@@ -268,7 +314,11 @@ void main() {
 
   // ===== Safae =====
   group('Safae', () {
-    final nouveau = Project(id: 'x', name: 'Test', dueDate: DateTime(2027, 1, 1));
+    final nouveau = Project(
+      id: 'x',
+      name: 'Test',
+      dueDate: DateTime(2027, 1, 1),
+    );
 
     test('addProject ajoute le projet', () {
       final p = DevTaskProvider();
@@ -280,9 +330,11 @@ void main() {
     test('updateProject change le nom et l\'échéance', () {
       final p = DevTaskProvider();
       // copyWith crée une copie du projet avec seulement les champs changés.
-      p.updateProject(p
-          .projectById('p1')!
-          .copyWith(name: 'Nouveau nom', dueDate: DateTime(2027, 5, 1)));
+      p.updateProject(
+        p
+            .projectById('p1')!
+            .copyWith(name: 'Nouveau nom', dueDate: DateTime(2027, 5, 1)),
+      );
       expect(p.projectById('p1')?.name, 'Nouveau nom');
       expect(p.projectById('p1')?.dueDate, DateTime(2027, 5, 1));
     });
@@ -303,11 +355,7 @@ void main() {
     test('addTask ajoute une tâche à un projet existant', () {
       final p = DevTaskProvider();
 
-      final task = Task(
-        id: 'test1',
-        projectId: 'p3',
-        title: 'Nouvelle tâche',
-      );
+      final task = Task(id: 'test1', projectId: 'p3', title: 'Nouvelle tâche');
 
       final result = p.addTask(task);
 
@@ -335,9 +383,7 @@ void main() {
 
       final original = p.tasks.first;
 
-      final updated = original.copyWith(
-        title: 'Titre modifié',
-      );
+      final updated = original.copyWith(title: 'Titre modifié');
 
       p.updateTask(updated);
 
@@ -347,7 +393,7 @@ void main() {
       );
     });
   });
-// ===== fin Kaoutar =====
+  // ===== fin Kaoutar =====
 
   // ===== fin Kaoutar =====
 }

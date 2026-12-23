@@ -6,17 +6,14 @@ import 'package:provider/provider.dart';
 import '../models/project.dart';
 import '../providers/devtask_provider.dart';
 import '../utils/app_colors.dart';
+import '../utils/constants.dart';
 import 'progress_bar.dart';
 
 import 'package:intl/intl.dart';
 
 /// Libellé d'un état de projet, tel qu'affiché dans le design.
-String projectStateText(ProjectState s) => switch (s) {
-  ProjectState.nonCommence => 'À faire',
-  ProjectState.enCours => 'En cours',
-  ProjectState.termine => 'Terminé',
-};
-
+// Même libellé que l'écran de détail (constants.dart).
+String projectStateText(ProjectState s) => projectStateLabel(s);
 
 /// Ligne de la liste des projets : nom, description, échéance, état, progression.
 class ProjectCard extends StatelessWidget {
@@ -36,28 +33,28 @@ class ProjectCard extends StatelessWidget {
     // Couleurs du design selon l'état du projet
     final c = switch (state) {
       ProjectState.nonCommence => (
-      icon: const Color(0xFF5295C4),
-      iconBg: AppColors.blueSoft,
-      badge: const Color(0xFFC17E2F),
-      badgeBg: AppColors.orangeSoft,
-      bar: const Color(0xFF83BFE9),
-      badgeIcon: null as IconData?,
+        icon: const Color(0xFF5295C4),
+        iconBg: AppColors.blueSoft,
+        badge: const Color(0xFFC17E2F),
+        badgeBg: AppColors.orangeSoft,
+        bar: const Color(0xFF83BFE9),
+        badgeIcon: null as IconData?,
       ),
       ProjectState.enCours => (
-      icon: AppColors.purple,
-      iconBg: AppColors.purpleSoft,
-      badge: const Color(0xFF715FDC),
-      badgeBg: AppColors.purpleSoft,
-      bar: AppColors.purple,
-      badgeIcon: Icons.schedule as IconData?,
+        icon: AppColors.purple,
+        iconBg: AppColors.purpleSoft,
+        badge: const Color(0xFF715FDC),
+        badgeBg: AppColors.purpleSoft,
+        bar: AppColors.purple,
+        badgeIcon: Icons.schedule as IconData?,
       ),
       ProjectState.termine => (
-      icon: const Color(0xFF4F9D7F),
-      iconBg: AppColors.greenSoft,
-      badge: const Color(0xFF4E9D7F),
-      badgeBg: AppColors.greenSoft,
-      bar: AppColors.green,
-      badgeIcon: Icons.check_circle_outline as IconData?,
+        icon: const Color(0xFF4F9D7F),
+        iconBg: AppColors.greenSoft,
+        badge: const Color(0xFF4E9D7F),
+        badgeBg: AppColors.greenSoft,
+        bar: AppColors.green,
+        badgeIcon: Icons.check_circle_outline as IconData?,
       ),
     };
 
@@ -101,7 +98,9 @@ class ProjectCard extends StatelessWidget {
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 5),
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: c.badgeBg,
                         borderRadius: BorderRadius.circular(30),
@@ -157,13 +156,18 @@ class ProjectCard extends StatelessWidget {
                 // --- échéance ---
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined,
-                        size: 13, color: AppColors.muted),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 13,
+                      color: AppColors.muted,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Échéance : ${DateFormat('d MMMM yyyy', 'fr').format(project.dueDate)}',
                       style: const TextStyle(
-                          fontSize: 10, color: AppColors.muted),
+                        fontSize: 10,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ],
                 ),
@@ -172,24 +176,28 @@ class ProjectCard extends StatelessWidget {
                 // --- progression ---
                 Row(
                   children: [
-                    const Text('Progression',
-                        style:
-                        TextStyle(fontSize: 10, color: AppColors.muted)),
+                    const Text(
+                      'Progression',
+                      style: TextStyle(fontSize: 10, color: AppColors.muted),
+                    ),
                     const Spacer(),
-                    Text('$percent%',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.text,
-                        )),
+                    Text(
+                      '$percent%',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 7),
                 ProgressBar(
-                    value: progress,
-                    showLabel: false,
-                    color: c.bar,
-                    height: 6),
+                  value: progress,
+                  showLabel: false,
+                  color: c.bar,
+                  height: 6,
+                ),
               ],
             ),
           ),

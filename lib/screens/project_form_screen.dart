@@ -8,7 +8,6 @@ import '../models/project.dart';
 import '../providers/devtask_provider.dart';
 import '../utils/validators.dart';
 
-
 class ProjectFormScreen extends StatefulWidget {
   const ProjectFormScreen({super.key, this.project});
 
@@ -38,8 +37,9 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     super.initState();
     // En modification, les champs démarrent avec les valeurs du projet.
     _nameController = TextEditingController(text: widget.project?.name);
-    _descriptionController =
-        TextEditingController(text: widget.project?.description);
+    _descriptionController = TextEditingController(
+      text: widget.project?.description,
+    );
     _dueDate = widget.project?.dueDate;
   }
 
@@ -64,7 +64,9 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
       lastDate: DateTime(2100),
     );
     if (picked == null || !mounted) return; // annulé, ou écran déjà fermé
-    setState(() => _dueDate = picked); // redessine l'écran avec la nouvelle date
+    setState(
+      () => _dueDate = picked,
+    ); // redessine l'écran avec la nouvelle date
     field.didChange(picked); // dit au formulaire que la valeur a changé
   }
 
@@ -79,23 +81,27 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     final description = _descriptionController.text.trim();
 
     if (_isEditing) {
-      provider.updateProject(widget.project!.copyWith(
-        name: name,
-        description: description,
-        dueDate: _dueDate,
-      ));
+      provider.updateProject(
+        widget.project!.copyWith(
+          name: name,
+          description: description,
+          dueDate: _dueDate,
+        ),
+      );
     } else {
-      provider.addProject(Project(
-        id: provider.newId(), // identifiant unique fourni par le provider
-        name: name,
-        description: description,
-        dueDate: _dueDate!, // non null : validateDueDate l'a vérifié
-      ));
+      provider.addProject(
+        Project(
+          id: provider.newId(), // identifiant unique fourni par le provider
+          name: name,
+          description: description,
+          dueDate: _dueDate!, // non null : validateDueDate l'a vérifié
+        ),
+      );
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(_isEditing ? 'Projet modifié' : 'Projet créé'),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_isEditing ? 'Projet modifié' : 'Projet créé')),
+    );
     Navigator.pop(context); // retour à l'écran précédent
   }
 
@@ -152,10 +158,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _save,
-                child: const Text('Enregistrer'),
-              ),
+              FilledButton(onPressed: _save, child: const Text('Enregistrer')),
             ],
           ),
         ),

@@ -64,8 +64,10 @@ final ThemeData appTheme = ThemeData(
   floatingActionButtonTheme: FloatingActionButtonThemeData(
     backgroundColor: AppColors.purple,
     foregroundColor: Colors.white,
-    extendedTextStyle:
-    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+    extendedTextStyle: const TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+    ),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   ),
   navigationBarTheme: NavigationBarThemeData(
@@ -73,14 +75,14 @@ final ThemeData appTheme = ThemeData(
     indicatorColor: Colors.transparent,
     height: 70,
     iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(
+      (s) => IconThemeData(
         color: s.contains(WidgetState.selected)
             ? AppColors.purple
             : const Color(0xFFA3A1B4),
       ),
     ),
     labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => TextStyle(
+      (s) => TextStyle(
         fontSize: 10,
         fontWeight: FontWeight.w600,
         color: s.contains(WidgetState.selected)

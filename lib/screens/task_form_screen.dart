@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../models/task.dart';
 import '../providers/devtask_provider.dart';
+import '../utils/constants.dart';
 import '../utils/validators.dart';
 
 class TaskFormScreen extends StatefulWidget {
@@ -53,9 +54,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final provider = context.read<DevTaskProvider>();
 
     final task = Task(
-      id: isEditing
-          ? widget.args.task!.id
-          : provider.newId(),
+      id: isEditing ? widget.args.task!.id : provider.newId(),
       projectId: widget.args.projectId,
       title: _titleController.text.trim(),
       assigneeId: _assigneeId,
@@ -69,11 +68,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       final success = provider.addTask(task);
 
       if (!success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Projet introuvable.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Projet introuvable.')));
         return;
       }
     }
@@ -98,9 +94,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          isEditing ? 'Modifier une tâche' : 'Nouvelle tâche',
-        ),
+        title: Text(isEditing ? 'Modifier une tâche' : 'Nouvelle tâche'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -111,10 +105,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             children: [
               const Text(
                 'Titre de la tâche',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 10),
 
@@ -132,10 +123,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
               const Text(
                 'Membre responsable',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 10),
 
@@ -148,10 +136,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 items: [
                   const DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('Non affectée'),
+                    child: Text(unassignedLabel),
                   ),
                   ...members.map(
-                        (member) => DropdownMenuItem<String?>(
+                    (member) => DropdownMenuItem<String?>(
                       value: member.id,
                       child: Text(member.name),
                     ),
@@ -168,10 +156,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
               const Text(
                 'Priorité',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 10),
 
@@ -184,7 +169,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 items: TaskPriority.values.map((priority) {
                   return DropdownMenuItem<TaskPriority>(
                     value: priority,
-                    child: Text(_priorityLabel(priority)),
+                    child: Text(priorityLabel(priority)),
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -200,10 +185,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
               const Text(
                 'Statut',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 10),
 
@@ -216,7 +198,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 items: TaskStatus.values.map((status) {
                   return DropdownMenuItem<TaskStatus>(
                     value: status,
-                    child: Text(_statusLabel(status)),
+                    child: Text(statusLabel(status)),
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -256,29 +238,5 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         ),
       ),
     );
-  }
-
-  // Traduction des priorités
-  String _priorityLabel(TaskPriority priority) {
-    switch (priority) {
-      case TaskPriority.basse:
-        return 'Basse';
-      case TaskPriority.moyenne:
-        return 'Moyenne';
-      case TaskPriority.haute:
-        return 'Haute';
-    }
-  }
-
-  // Traduction des statuts
-  String _statusLabel(TaskStatus status) {
-    switch (status) {
-      case TaskStatus.aFaire:
-        return 'À faire';
-      case TaskStatus.enCours:
-        return 'En cours';
-      case TaskStatus.termine:
-        return 'Terminé';
-    }
   }
 }

@@ -10,7 +10,7 @@ String? validateProjectName(String? value) {
 }
 
 String? validateDueDate(DateTime? value) {
-  if(value == null) {
+  if (value == null) {
     return 'L\'échéance est obligatoire';
   }
   return null;

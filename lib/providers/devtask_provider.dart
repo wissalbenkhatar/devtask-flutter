@@ -21,9 +21,9 @@ class DevTaskProvider extends ChangeNotifier {
     List<Member>? members,
     List<Project>? projects,
     List<Task>? tasks,
-  })  : _members = List.of(members ?? demoMembers),
-        _projects = List.of(projects ?? demoProjects),
-        _tasks = List.of(tasks ?? demoTasks);
+  }) : _members = List.of(members ?? demoMembers),
+       _projects = List.of(projects ?? demoProjects),
+       _tasks = List.of(tasks ?? demoTasks);
 
   final List<Member> _members;
   final List<Project> _projects;
@@ -38,8 +38,7 @@ class DevTaskProvider extends ChangeNotifier {
   int _idSeq = 0;
 
   /// Nouvel identifiant unique (microsecondes + compteur anti-doublon).
-  String newId() =>
-      '${DateTime.now().microsecondsSinceEpoch}_${_idSeq++}';
+  String newId() => '${DateTime.now().microsecondsSinceEpoch}_${_idSeq++}';
 
   /// null si le projet n'existe pas.
   Project? projectById(String id) {
@@ -60,8 +59,11 @@ class DevTaskProvider extends ChangeNotifier {
   /// Tâches d'un projet, éventuellement filtrées sur un statut.
   List<Task> tasksOf(String projectId, {TaskStatus? status}) {
     return _tasks
-        .where((t) =>
-            t.projectId == projectId && (status == null || t.status == status))
+        .where(
+          (t) =>
+              t.projectId == projectId &&
+              (status == null || t.status == status),
+        )
         .toList();
   }
 
@@ -79,6 +81,7 @@ class DevTaskProvider extends ChangeNotifier {
   int get taskCount => _tasks.length;
   int get doneTaskCount =>
       _tasks.where((t) => t.status == TaskStatus.termine).length;
+
   /// Une date sans l'heure : on compare des jours, pas des heures.
   DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -167,7 +170,7 @@ class DevTaskProvider extends ChangeNotifier {
       }
     }
   }
-  // ==== =====
+  // ===== fin Marwa =====
 
   // ===== Safae : formulaire de projet =====
   void addProject(Project p) {
@@ -177,7 +180,7 @@ class DevTaskProvider extends ChangeNotifier {
 
   void updateProject(Project p) {
     final index = _projects.indexWhere((e) => e.id == p.id);
-    if(index == -1) return; //rien à modifier : on arrête sans modifier
+    if (index == -1) return; //rien à modifier : on arrête sans modifier
     _projects[index] = p;
     notifyListeners();
   }
@@ -193,22 +196,18 @@ class DevTaskProvider extends ChangeNotifier {
   // ===== Kaoutar : formulaire de tâche =====
   /// Retourne false (sans rien modifier) si le projet n'existe pas.
   bool addTask(Task t) {
-    if(projectById(t.projectId) == null)
-      {
-        return false;
-      }
+    if (projectById(t.projectId) == null) {
+      return false;
+    }
     _tasks.add(t);
     notifyListeners();
     return true;
   }
 
-
-
-  void updateTask(Task t)
-  {
-    final index=_tasks.indexWhere((task)=>task.id==t.id);
-    if(index==-1) return ;
-    _tasks[index]=t;
+  void updateTask(Task t) {
+    final index = _tasks.indexWhere((task) => task.id == t.id);
+    if (index == -1) return;
+    _tasks[index] = t;
     notifyListeners();
   }
   // ===== fin Kaoutar =====
