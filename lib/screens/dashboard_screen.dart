@@ -184,7 +184,7 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-/// En-tête violet du tableau de bord (logo, avatar, message d'accueil).
+/// En-tête violet du tableau de bord (logo et message d'accueil).
 class _DashboardHero extends StatelessWidget {
   const _DashboardHero();
 
@@ -231,24 +231,6 @@ class _DashboardHero extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.purpleSoft,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                          width: 3,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person_outline,
-                        size: 20,
-                        color: AppColors.purple,
                       ),
                     ),
                   ],
