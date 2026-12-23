@@ -3,7 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
-import 'providers/devtask_provider.dart';
+import 'data/storage.dart';
 
 Future<void> main() async {
   // Nécessaire avant tout code asynchrone dans main()
@@ -11,9 +11,12 @@ Future<void> main() async {
   // Charge les noms de mois et de jours en français pour intl
   await initializeDateFormatting('fr');
 
+  // Recharge les projets et les tâches enregistrés
+  final provider = await loadProvider();
+
   runApp(
     ChangeNotifierProvider(
-      create: (_) => DevTaskProvider(),
+      create: (_) => provider,
       child: const DevTaskApp(),
     ),
   );

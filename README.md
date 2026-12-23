@@ -3,7 +3,7 @@
 Mini-projet 01 · Développement mobile multiplateforme · ENIAD Berkane · Filière GINF · Pr. Mohamed Boudchiche · 2026–2027
 
 Application Flutter qui permet à une équipe de suivre ses projets et leurs tâches : créer un projet avec une échéance, lui ajouter des tâches affectées aux membres, faire avancer chaque tâche (à faire → en cours → terminé) et suivre la progression.
-Les données sont en mémoire pendant l'exécution (pas de serveur ni d'API).
+Les projets et les tâches sont sauvegardés sur le téléphone avec `shared_preferences` (pas de serveur ni d'API).
 
 **Équipe :** Diae, Wissal, Marwa, Safae, Kaoutar.
 

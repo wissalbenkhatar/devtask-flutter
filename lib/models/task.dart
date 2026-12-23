@@ -24,6 +24,24 @@ class Task {
     this.status = TaskStatus.aFaire,
   });
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'projectId': projectId,
+    'title': title,
+    'assigneeId': assigneeId,
+    'priority': priority.name,
+    'status': status.name,
+  };
+
+  factory Task.fromJson(Map<String, dynamic> json) => Task(
+    id: json['id'] as String,
+    projectId: json['projectId'] as String,
+    title: json['title'] as String,
+    assigneeId: json['assigneeId'] as String?,
+    priority: TaskPriority.values.byName(json['priority'] as String),
+    status: TaskStatus.values.byName(json['status'] as String),
+  );
+
   /// [clearAssignee] = true remet l'affectation à null (« Non affectée »).
   Task copyWith({
     String? title,

@@ -16,6 +16,20 @@ class Project {
     required this.dueDate,
   });
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'description': description,
+    'dueDate': dueDate.toIso8601String(),
+  };
+
+  factory Project.fromJson(Map<String, dynamic> json) => Project(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String,
+    dueDate: DateTime.parse(json['dueDate'] as String),
+  );
+
   Project copyWith({String? name, String? description, DateTime? dueDate}) {
     return Project(
       id: id,
