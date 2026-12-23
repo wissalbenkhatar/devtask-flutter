@@ -66,6 +66,64 @@ void main() {
       expect(provider.doneTaskCount, 0);
     });
   });
+  group('Diae - retards et échéances', () {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    test('projet non terminé avec échéance passée : en retard', () {
+      final p = DevTaskProvider(
+        projects: [
+          Project(id: 'a', name: 'A', dueDate: today.subtract(const Duration(days: 3))),
+        ],
+        tasks: [const Task(id: '1', projectId: 'a', title: 'T1')],
+      );
+      expect(p.isOverdue('a'), isTrue);
+      expect(p.overdueProjects.length, 1);
+    });
+
+    test('projet terminé avec échéance passée : pas en retard', () {
+      final p = DevTaskProvider(
+        projects: [
+          Project(id: 'a', name: 'A', dueDate: today.subtract(const Duration(days: 3))),
+        ],
+        tasks: [
+          const Task(id: '1', projectId: 'a', title: 'T1', status: TaskStatus.termine),
+        ],
+      );
+      expect(p.isOverdue('a'), isFalse);
+      expect(p.overdueProjects, isEmpty);
+    });
+
+    test("échéance aujourd'hui : pas encore en retard, mais proche", () {
+      final p = DevTaskProvider(
+        projects: [Project(id: 'a', name: 'A', dueDate: today)],
+        tasks: [],
+      );
+      expect(p.isOverdue('a'), isFalse);
+      expect(p.isDueSoon('a'), isTrue);
+    });
+
+    test('échéance dans 3 jours : proche', () {
+      final p = DevTaskProvider(
+        projects: [
+          Project(id: 'a', name: 'A', dueDate: today.add(const Duration(days: 3))),
+        ],
+        tasks: [],
+      );
+      expect(p.dueSoonProjects.length, 1);
+    });
+
+    test('échéance dans 30 jours : ni en retard ni proche', () {
+      final p = DevTaskProvider(
+        projects: [
+          Project(id: 'a', name: 'A', dueDate: today.add(const Duration(days: 30))),
+        ],
+        tasks: [],
+      );
+      expect(p.overdueProjects, isEmpty);
+      expect(p.dueSoonProjects, isEmpty);
+    });
+  });
   // ===== fin Diae =====
 
   // ===== Wissal =====

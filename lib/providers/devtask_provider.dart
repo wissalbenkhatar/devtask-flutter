@@ -79,6 +79,35 @@ class DevTaskProvider extends ChangeNotifier {
   int get taskCount => _tasks.length;
   int get doneTaskCount =>
       _tasks.where((t) => t.status == TaskStatus.termine).length;
+  /// Une date sans l'heure : on compare des jours, pas des heures.
+  DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// En retard : échéance déjà passée ET projet pas terminé.
+  bool isOverdue(String projectId) {
+    final p = projectById(projectId);
+    if (p == null) return false;
+    final today = _day(DateTime.now());
+    return _day(p.dueDate).isBefore(today) &&
+        stateOf(projectId) != ProjectState.termine;
+  }
+
+  /// Échéance proche : dans les [days] prochains jours (aujourd'hui compris),
+  /// pas encore en retard et pas terminé.
+  bool isDueSoon(String projectId, {int days = 7}) {
+    final p = projectById(projectId);
+    if (p == null) return false;
+    final today = _day(DateTime.now());
+    final due = _day(p.dueDate);
+    return !due.isBefore(today) &&
+        !due.isAfter(today.add(Duration(days: days))) &&
+        stateOf(projectId) != ProjectState.termine;
+  }
+
+  List<Project> get overdueProjects =>
+      _projects.where((p) => isOverdue(p.id)).toList();
+
+  List<Project> get dueSoonProjects =>
+      _projects.where((p) => isDueSoon(p.id)).toList();
   // ===== fin Diae =====
 
   // ===== Wissal : liste des projets =====

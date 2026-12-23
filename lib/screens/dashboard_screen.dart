@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/project.dart';
 import '../providers/devtask_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/constants.dart';
@@ -68,6 +69,12 @@ class DashboardScreen extends StatelessWidget {
                         color: AppColors.green,
                         softColor: AppColors.greenSoft,
                         trailing: _CompletionPill(percent: percent),
+                      ),
+                      const SizedBox(height: 11),
+                      // Bandeau des retards et échéances proches
+                      _DeadlineBanner(
+                        overdue: provider.overdueProjects,
+                        dueSoon: provider.dueSoonProjects,
                       ),
                     ],
                   ),
@@ -301,6 +308,83 @@ class _CompletionPill extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.bold,
         ),
+      ),
+    );
+  }
+}
+
+/// Bandeau d'alerte : projets en retard, échéances proches, ou tout va bien.
+class _DeadlineBanner extends StatelessWidget {
+  const _DeadlineBanner({required this.overdue, required this.dueSoon});
+
+  final List<Project> overdue;
+  final List<Project> dueSoon;
+
+  @override
+  Widget build(BuildContext context) {
+    late final IconData icon;
+    late final Color color;
+    late final Color background;
+    late final String title;
+    late final String detail;
+
+    if (overdue.isNotEmpty) {
+      icon = Icons.warning_amber_rounded;
+      color = AppColors.danger;
+      background = AppColors.danger.withValues(alpha: 0.10);
+      title = overdue.length == 1
+          ? '1 projet en retard'
+          : '${overdue.length} projets en retard';
+      detail = overdue.map((p) => p.name).join(', ');
+    } else if (dueSoon.isNotEmpty) {
+      icon = Icons.schedule;
+      color = AppColors.orange;
+      background = AppColors.orangeSoft;
+      title = dueSoon.length == 1
+          ? '1 échéance dans les 7 jours'
+          : '${dueSoon.length} échéances dans les 7 jours';
+      detail = dueSoon.map((p) => p.name).join(', ');
+    } else {
+      icon = Icons.check_circle_outline;
+      color = AppColors.green;
+      background = AppColors.greenSoft;
+      title = 'Tout est à jour';
+      detail = "Aucun projet en retard ni d'échéance proche";
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
