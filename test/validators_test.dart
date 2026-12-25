@@ -3,8 +3,7 @@ import 'package:devtask/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // ===== Safae =====
-  group('Safae', () {
+  group('Formulaire de projet', () {
     test('nom vide ou fait d\'espaces refusé', () {
       expect(validateProjectName(''), isNotNull); //vide : message d'erreur
       expect(validateProjectName('   '), isNotNull); //espaces seuls : refusé
@@ -16,10 +15,8 @@ void main() {
       expect(validateDueDate(DateTime(2027, 1, 1)), isNull); // date : valide
     });
   });
-  // ===== fin Safae =====
 
-  // ===== Kaoutar =====
-  group('Kaoutar', () {
+  group('Formulaire de tâche', () {
     test('titre vide ou composé d’espaces refusé', () {
       expect(validateTaskTitle(''), isNotNull);
       expect(validateTaskTitle('   '), isNotNull);
@@ -30,5 +27,4 @@ void main() {
       expect(validateTaskTitle('Créer une tâche'), isNull);
     });
   });
-  // ===== fin Kaoutar =====
 }

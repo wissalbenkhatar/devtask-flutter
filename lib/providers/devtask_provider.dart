@@ -76,7 +76,7 @@ class DevTaskProvider extends ChangeNotifier {
     return done / all.length;
   }
 
-  // ===== Diae : tableau de bord =====
+  // ===== tableau de bord =====
   int get projectCount => _projects.length;
   int get taskCount => _tasks.length;
   int get doneTaskCount =>
@@ -111,9 +111,8 @@ class DevTaskProvider extends ChangeNotifier {
 
   List<Project> get dueSoonProjects =>
       _projects.where((p) => isDueSoon(p.id)).toList();
-  // ===== fin Diae =====
 
-  // ===== Wissal : liste des projets =====
+  // ===== liste des projets =====
 
   /// État d'un projet, déduit de ses tâches.
   ProjectState stateOf(String projectId) {
@@ -146,9 +145,8 @@ class DevTaskProvider extends ChangeNotifier {
     }).toList();
   }
 
-  // ===== fin Wissal =====
 
-  // ===== Marwa : détail du projet =====
+  // ===== détail du projet =====
   // Change le statut d'une tâche. Ne fait rien si l'id n'existe pas
   void changeStatus(String taskId, TaskStatus status) {
     for (int i = 0; i < _tasks.length; i++) {
@@ -170,9 +168,8 @@ class DevTaskProvider extends ChangeNotifier {
       }
     }
   }
-  // ===== fin Marwa =====
 
-  // ===== Safae : formulaire de projet =====
+  // ===== formulaire de projet =====
   void addProject(Project p) {
     _projects.add(p);
     notifyListeners();
@@ -191,9 +188,8 @@ class DevTaskProvider extends ChangeNotifier {
     _tasks.removeWhere((t) => t.projectId == id);
     notifyListeners();
   }
-  // ===== fin Safae =====
 
-  // ===== Kaoutar : formulaire de tâche =====
+  // ===== formulaire de tâche =====
   /// Retourne false (sans rien modifier) si le projet n'existe pas.
   bool addTask(Task t) {
     if (projectById(t.projectId) == null) {
@@ -210,5 +206,4 @@ class DevTaskProvider extends ChangeNotifier {
     _tasks[index] = t;
     notifyListeners();
   }
-  // ===== fin Kaoutar =====
 }

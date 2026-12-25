@@ -1,5 +1,3 @@
-// Propriétaire : Diae
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -133,7 +131,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
 
-                // --- 3. Les 2 projets récents (carte de Wissal) ---
+                // --- 3. Les 2 projets récents ---
                 if (recent.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),

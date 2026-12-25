@@ -1,7 +1,7 @@
 // Socle : signatures. Chaque personne remplit UNIQUEMENT sa section.
 // Convention : retourne null si la valeur est valide, sinon le message d'erreur.
 
-// ===== Safae : formulaire de projet =====
+// ===== formulaire de projet =====
 String? validateProjectName(String? value) {
   if (value == null || value.trim().isEmpty) {
     return 'Veuillez renseigner le nom du projet.';
@@ -15,9 +15,8 @@ String? validateDueDate(DateTime? value) {
   }
   return null;
 }
-// ===== fin Safae =====
 
-// ===== Kaoutar : formulaire de tâche =====
+// ===== formulaire de tâche =====
 String? validateTaskTitle(String? value) {
   if (value == null || value.trim().isEmpty) {
     return 'Veuillez saisir un titre.';
@@ -25,4 +24,3 @@ String? validateTaskTitle(String? value) {
 
   return null;
 }
-// ===== fin Kaoutar =====

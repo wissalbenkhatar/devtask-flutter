@@ -37,8 +37,8 @@ void main() {
       expect(p.newId(), isNot(p.newId()));
     });
   });
-  // ===== Diae : tableau de bord =====
-  group('Diae - compteurs du tableau de bord', () {
+  // ===== tableau de bord =====
+  group('Tableau de bord - compteurs du tableau de bord', () {
     test('les compteurs reflètent les données', () {
       final provider = DevTaskProvider(
         projects: [
@@ -75,7 +75,7 @@ void main() {
       expect(provider.doneTaskCount, 0);
     });
   });
-  group('Diae - retards et échéances', () {
+  group('Tableau de bord - retards et échéances', () {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
@@ -154,10 +154,8 @@ void main() {
       expect(p.dueSoonProjects, isEmpty);
     });
   });
-  // ===== fin Diae =====
 
-  // ===== Wissal =====
-  group('Wissal', () {
+  group('Liste des projets', () {
     test('stateOf : sans tâche, mélange, tout terminé', () {
       final p = DevTaskProvider();
       expect(p.stateOf('p3'), ProjectState.nonCommence); // aucune tâche
@@ -213,11 +211,8 @@ void main() {
       );
     });
   });
-  // ===== fin Wissal =====
 
-  // ===== Marawa =====
-  group('Marawa', () {
-    //test marwa
+  group('Détail du projet', () {
     DevTaskProvider createProviderWithTwoTasks() {
       return DevTaskProvider(
         members: [],
@@ -310,10 +305,8 @@ void main() {
       expect(notificationCount, 0);
     });
   });
-  // ===== fin Marawa =====
 
-  // ===== Safae =====
-  group('Safae', () {
+  group('Formulaire de projet', () {
     final nouveau = Project(
       id: 'x',
       name: 'Test',
@@ -347,11 +340,9 @@ void main() {
       expect(p.tasks.length, 3); // 7 - 4 = 3 tâches restantes
     });
   });
-  // ===== fin Safae =====
 
-  // ===== Kaoutar =====
 
-  group('Kaoutar', () {
+  group('Formulaire de tâche', () {
     test('addTask ajoute une tâche à un projet existant', () {
       final p = DevTaskProvider();
 
@@ -393,7 +384,5 @@ void main() {
       );
     });
   });
-  // ===== fin Kaoutar =====
 
-  // ===== fin Kaoutar =====
 }

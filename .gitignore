@@ -49,3 +49,5 @@ app.*.map.json
 
 *.zip
 android/build/
+
+devtools_options.yaml

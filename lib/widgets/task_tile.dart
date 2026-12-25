@@ -1,5 +1,3 @@
-// Propriétaire : Marwa
-
 import 'package:flutter/material.dart';
 
 import '../models/member.dart';
@@ -144,7 +142,7 @@ class TaskTile extends StatelessWidget {
     );
   }
 
-  /// Initiales d'un nom : « Léa Martin » donne LM, « Diae » donne DI.
+  /// Initiales d'un nom : « Léa Martin » donne LM, « Sara » donne SA.
   String _initialsOf(String name) {
     final List<String> words = name.trim().split(' ');
     if (words.length > 1) {

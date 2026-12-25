@@ -64,33 +64,22 @@ screenshots/<prénom>/        captures d'écran de chacune
 - **Listes** : `ListView.builder` pour les listes de projets et de tâches.
 - **Tests** : chaque règle métier est vérifiée dans `test/` (progression, 0 % sans tâche, recalcul après modification ou suppression, tâche liée à un projet existant, titres vides refusés, suppression en cascade, retards et échéances, scénario complet).
 
-## Répartition du travail
-
-| Membre | Écran | Méthodes du provider | Autres contributions |
-| --- | --- | --- | --- |
-| Diae | Tableau de bord | `projectCount`, `taskCount`, `doneTaskCount`, `isOverdue`, `isDueSoon` | Bandeau des retards, icône de l'appli, scénario complet |
-| Wissal | Liste des projets | `stateOf`, `filterProjects` | Socle, dépôt GitHub, thème Figma, fusion des PR |
-| Marwa | Détail du projet | `changeStatus`, `deleteTask` | `TaskTile`, `ProgressBar` |
-| Safae | Formulaire de projet | `addProject`, `updateProject`, `deleteProject` | Validateurs du projet, `ConfirmDialog` |
-| Kaoutar | Formulaire de tâche | `addTask`, `updateTask` | Validateur du titre |
-
-Organisation de l'équipe, branches et règles Git : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Choix techniques par écran
 
-### Tableau de bord (Diae)
+### Tableau de bord
 Un `StatelessWidget` qui lit le provider avec `context.watch` : les compteurs (`projectCount`, `taskCount`, `doneTaskCount`) sont des getters recalculés à chaque lecture, donc toujours à jour après un `notifyListeners()`. L'en-tête utilise `Stack` + `Positioned` (cercles décoratifs) et `Transform.translate` pour faire chevaucher les cartes, comme dans la maquette Figma. `StatCard` est un widget réutilisable (icône, valeur, libellé, couleurs `AppColors`). Un bandeau signale les projets en retard (rouge), les échéances proches (orange) ou indique que tout est à jour (vert). Les 2 derniers projets ajoutés réutilisent la `ProjectCard` de la liste ; « Tout voir » change d'onglet grâce à une fonction (`onSeeAll`) passée par `HomeShell`.
 
-### Liste des projets (Wissal)
+### Liste des projets
 Un `StatefulWidget` qui garde le texte de recherche et le filtre choisi. `filterProjects` combine la recherche (insensible à la casse) et le filtre par état ; les projets sont affichés avec `ListView.builder` et la carte `ProjectCard`, qui montre l'état, l'échéance et la progression. Les cas vides sont gérés : « Aucun projet » et « Aucun résultat ».
 
-### Détail du projet (Marwa)
+### Détail du projet
 Un `StatefulWidget` qui garde le filtre « Toutes / Restantes ». L'écran affiche le projet, sa progression (`progressOf`) et ses tâches avec `TaskTile` : la case à cocher et le menu de statut appellent `changeStatus`, un appui long supprime la tâche après confirmation. Les boutons Modifier et Supprimer ouvrent le formulaire de projet ou la boîte de confirmation ; si le projet n'existe plus, un message s'affiche au lieu d'une erreur.
 
-### Formulaire de projet (Safae)
+### Formulaire de projet
 Cet écran sert à créer un projet ou à modifier un projet existant : si on lui passe un `Project`, les champs sont pré-remplis (modification), sinon il est vide (création). C'est un `StatefulWidget`, car il garde en mémoire les textes saisis (`TextEditingController`) et la date choisie avec `showDatePicker`. La validation utilise un `Form` avec une `GlobalKey<FormState>` : chaque champ a un `validator` qui vient de `validators.dart` (nom vide ou fait d'espaces refusé, échéance obligatoire). Les données passent par le `DevTaskProvider` : `addProject` et `updateProject` modifient la liste, et `deleteProject` supprime aussi les tâches du projet (suppression en cascade). Chaque méthode appelle `notifyListeners()` pour mettre à jour tous les écrans. Les règles sont vérifiées par des tests dans `validators_test.dart` et `provider_test.dart`.
 
-### Formulaire de tâche (Kaoutar)
+### Formulaire de tâche
 Un `StatefulWidget` qui reçoit `TaskFormArgs` (le projet, et la tâche en cas de modification). Le titre est validé par `validateTaskTitle` (vide ou fait d'espaces refusé) ; le membre (« Non affectée » possible), la priorité et le statut se choisissent avec des `DropdownButtonFormField`. `addTask` refuse une tâche dont le projet n'existe pas ; un `SnackBar` confirme l'enregistrement.
 
 ## Améliorations

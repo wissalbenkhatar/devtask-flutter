@@ -1,4 +1,3 @@
-// Propriétaire : Diae
 // Scénario complet du sujet, de bout en bout, à travers le provider :
 // créer un projet → ajouter 2 tâches affectées → en terminer une
 // → progression de 50 % → filtrer les tâches restantes. Puis les cas limites.

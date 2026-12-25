@@ -1,5 +1,3 @@
-// Propriétaire : Safae
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // formater la date (jj / mm / aaaa)
 import 'package:provider/provider.dart'; // accéder au DevTaskProvider
